@@ -122,7 +122,7 @@ export function SendPanel({ network, data, initialTo = '', initialAmount = '' }:
           placeholder="0x…"
           spellCheck={false}
           autoComplete="off"
-          className="mono mt-1 w-full bg-transparent text-sm outline-none placeholder:text-slate-300"
+          className="mono mt-1 w-full bg-transparent text-base outline-none placeholder:text-slate-300 sm:text-sm"
         />
       </div>
 
@@ -146,7 +146,7 @@ export function SendPanel({ network, data, initialTo = '', initialAmount = '' }:
             value={memo}
             onChange={(e) => setMemo(e.target.value)}
             placeholder="What is this for?"
-            className="mt-1 w-full bg-transparent text-sm outline-none placeholder:text-slate-300"
+            className="mt-1 w-full bg-transparent text-base outline-none placeholder:text-slate-300 sm:text-sm"
           />
           <p className="mt-1 text-right text-[11px] tabular-nums" style={{ color: memoBytes > MAX_MEMO_BYTES ? 'var(--danger)' : 'var(--subtle)' }}>
             {memoBytes}/{MAX_MEMO_BYTES}

@@ -18,7 +18,7 @@ export function NetworkStatus({ network }: { network: VaultNetwork }) {
     }
   }
   return (
-    <div className="mb-3 flex items-center justify-between rounded-full px-3 py-2 text-xs" style={glass.pill} role="status">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl px-3 py-2 text-xs" style={glass.pill} role="status">
       <span className="flex items-center gap-2 font-semibold">
         <span className="size-2 rounded-full" style={{ background: network.isMainnet ? 'var(--accent-hover)' : 'var(--warn)' }} aria-hidden />
         {network.name}
