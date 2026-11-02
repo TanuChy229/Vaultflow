@@ -1,41 +1,57 @@
 import { ConnectKitButton } from 'connectkit'
-import { NETWORKS, useVaultNetwork } from '@/vaultflow/network'
-import { cn } from '@/lib/cn'
-import { glass } from './ui'
+import { Wallet } from 'lucide-react'
+import { useWalletGuard } from '@/hooks/useWalletGuard'
+import { shortAddress } from '@/vaultflow/format'
+import { useVaultNetwork } from '@/vaultflow/network'
+import { Avatar } from './Avatar'
+import { Logo } from './Logo'
+import { NetworkSwitch } from './NetworkSwitch'
 
+/** Brand row with the wallet chip, then the network switcher on its own full-width row for small screens. */
 export function Header() {
-  const { network, setChainId } = useVaultNetwork()
-  return (
-    <header className="mb-5 flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
-      <div className="flex items-center gap-2">
-        <span className="flex size-8 items-center justify-center rounded-xl text-white" style={{ background: 'var(--accent)' }} aria-hidden>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="M2 4l6 8 6-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-        <span className="display text-lg font-bold">VaultFlow</span>
-      </div>
+  const { network } = useVaultNetwork()
+  const guard = useWalletGuard(network)
 
-      <div className="order-3 flex w-full items-center sm:order-none sm:w-auto sm:gap-2">
-        <div className="flex w-full rounded-full p-0.5 sm:w-auto" style={glass.pill} role="radiogroup" aria-label="Network">
-          {NETWORKS.map((n) => (
-            <button
-              key={n.chainId}
-              type="button"
-              role="radio"
-              aria-checked={n.chainId === network.chainId}
-              onClick={() => setChainId(n.chainId)}
-              className={cn('min-h-10 flex-1 rounded-full px-3 text-xs font-semibold transition-colors sm:flex-none', n.chainId === network.chainId ? 'text-white' : 'text-slate-600')}
-              style={n.chainId === network.chainId ? { background: 'var(--accent)' } : undefined}
-            >
-              {n.isMainnet ? 'Mainnet' : 'Testnet'}
-            </button>
-          ))}
-        </div>
+  return (
+    <header className="mb-4 space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <Logo />
+        <ConnectKitButton.Custom>
+          {({ show, isConnecting }) =>
+            guard.isConnected && guard.address ? (
+              <button
+                type="button"
+                onClick={show}
+                className="flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-3 transition-all hover:shadow-md active:scale-[0.97]"
+                style={{ background: 'rgba(255,255,255,0.85)', border: '1px solid var(--border)', boxShadow: '0 4px 14px rgba(11,36,71,0.08)' }}
+                aria-label={`Wallet ${guard.address}. Open wallet menu`}
+              >
+                <Avatar address={guard.address} size={34} />
+                <span className="text-left leading-tight">
+                  <span className="mono block text-xs font-medium" style={{ color: 'var(--ink)' }}>
+                    {shortAddress(guard.address)}
+                  </span>
+                  <span className="flex items-center gap-1 text-[10px] font-semibold" style={{ color: guard.wrongChain ? 'var(--danger)' : 'var(--success)' }}>
+                    <span className="size-1.5 rounded-full" style={{ background: guard.wrongChain ? 'var(--danger)' : '#22c55e' }} aria-hidden />
+                    {guard.wrongChain ? 'Wrong network' : 'Connected'}
+                  </span>
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={show}
+                disabled={isConnecting}
+                className="flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-white transition-all hover:brightness-110 active:scale-[0.97] disabled:opacity-60"
+                style={{ background: 'linear-gradient(135deg, #0b2447 0%, #0e7490 100%)', boxShadow: '0 6px 16px rgba(11,36,71,0.28)' }}
+              >
+                <Wallet className="size-4" aria-hidden /> {isConnecting ? 'Connecting…' : 'Connect'}
+              </button>
+            )
+          }
+        </ConnectKitButton.Custom>
       </div>
-      <div className="order-2 sm:order-none">
-        <ConnectKitButton showBalance={false} />
-      </div>
+      <NetworkSwitch />
     </header>
   )
 }

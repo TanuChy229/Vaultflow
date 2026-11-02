@@ -25,6 +25,10 @@ VaultFlow is a USDC wallet and vault on Arc. Users connect a wallet to send and 
 
 The testnet owner is a shared platform wallet. For anything the user must administer (pause, caps), they redeploy with their own wallet as `VAULTFLOW_OWNER`.
 
+## Design system
+
+Brand: navy (`--navy-800` #0b2447) and cyan (`--cyan-500` #06b6d4), Space Grotesk + DM Sans. Action gradients live in `src/components/ui.ts` (send blue, receive teal, deposit violet, withdraw amber-orange, locked grey). Deposit and Withdraw are truly disabled (`actionLocks` in `ActionBar.tsx`) until the vault passes the onchain check. Navigation is state-based (`BottomNav`: Home, Activity, Profile, Settings). The Studio watermark in `main.tsx` is lifted above the bottom nav.
+
 ## Key Files
 
 - `src/App.tsx` - composition root (tabs: Send, Receive, Deposit, Withdraw; activity; contract card)

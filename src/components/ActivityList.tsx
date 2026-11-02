@@ -37,7 +37,7 @@ function railLabel(item: Activity): string {
   return 'USDC'
 }
 
-function Row({ item, network }: { item: Activity; network: VaultNetwork }) {
+export function Row({ item, network }: { item: Activity; network: VaultNetwork }) {
   const meta = META[item.kind]
   const incoming = meta.sign === '+'
   return (

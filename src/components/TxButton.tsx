@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { VaultNetwork } from '@/vaultflow/network'
 import { useWalletGuard } from '@/hooks/useWalletGuard'
-import { primaryButton } from './ui'
+import { gradients, primaryButton, shadows } from './ui'
 
 interface Props {
   network: VaultNetwork
@@ -13,12 +13,14 @@ interface Props {
   blocked?: string
   busy?: boolean
   busyLabel?: ReactNode
+  /** Matches the action's color: send blue, deposit violet, withdraw amber. Defaults to brand navy. */
+  tone?: 'send' | 'deposit' | 'withdraw' | 'brand'
 }
 
 /** The single primary action: connect, switch network, then act, with honest loading states. */
-export function TxButton({ network, label, onClick, blocked, busy, busyLabel }: Props) {
+export function TxButton({ network, label, onClick, blocked, busy, busyLabel, tone = 'brand' }: Props) {
   const guard = useWalletGuard(network)
-  const style = { background: 'var(--accent)' }
+  const style = { background: gradients[tone], boxShadow: tone === 'brand' ? '0 8px 20px rgba(11,36,71,0.3)' : shadows[tone] }
 
   if (!guard.isConnected) {
     return (

@@ -175,7 +175,7 @@ export function SendPanel({ network, data, initialTo = '', initialAmount = '' }:
       />
 
       <TxStatus state={tx.state} chainId={chainId} />
-      <TxButton network={network} label="Send USDC" blocked={blocked} onClick={submit} busy={tx.busy} busyLabel="Sending…" />
+      <TxButton network={network} tone="send" label="Send USDC" blocked={blocked} onClick={submit} busy={tx.busy} busyLabel="Sending…" />
     </div>
   )
 }

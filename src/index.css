@@ -3,18 +3,24 @@
 @tailwind utilities;
 
 :root {
-  --bg-gradient: linear-gradient(180deg, #f9f9fc 0%, #fffcf7 52%, #fbf7f2 100%);
-  --surface-muted: #f5f5f8;
-  --ink: #122d45;
+  /* VaultFlow brand: navy + cyan on a cool, bright canvas */
+  --bg-gradient: linear-gradient(180deg, #f3f8fc 0%, #f8fbfd 45%, #f1f6fa 100%);
+  --surface-muted: #eef3f8;
+  --navy-900: #061429;
+  --navy-800: #0b2447;
+  --navy-700: #0f3460;
+  --cyan-400: #22d3ee;
+  --cyan-500: #06b6d4;
+  --ink: #0b1b33;
   --ink-2: #334155;
-  --muted: #6b6580;
-  --subtle: #8a849c;
-  --border: rgba(18, 45, 69, 0.12);
-  --accent: #122d45;
-  --accent-hover: #1061a6;
-  --focus: #85b1ed;
-  --success: #1a8047;
-  --danger: #ba2b4c;
+  --muted: #546178;
+  --subtle: #6b7a90;
+  --border: rgba(11, 36, 71, 0.12);
+  --accent: #0b2447;
+  --accent-hover: #0e7490;
+  --focus: #22d3ee;
+  --success: #15803d;
+  --danger: #b91c3c;
   --warn: #9a5b00;
 }
 
@@ -49,4 +55,10 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Smooth pressed/hover feel for every interactive control */
+button:not(:disabled),
+a {
+  -webkit-tap-highlight-color: transparent;
 }

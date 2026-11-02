@@ -41,7 +41,7 @@ const StudioWatermark = () => (
     rel="noopener noreferrer"
     style={{
       position: 'fixed',
-      bottom: '16px',
+      bottom: 'calc(88px + env(safe-area-inset-bottom))',
       right: '16px',
       display: 'flex',
       alignItems: 'center',

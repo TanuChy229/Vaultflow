@@ -12,6 +12,8 @@ Built with [Arc Studio](https://studio.arc.io)
 - Deposit and withdraw, with per-account and total limits shown up front
 - Live balances and transaction history with explorer links
 - Switch between Arc Mainnet and Arc Testnet
+- Wallet profile with avatar, copyable address and connection status
+- Bottom navigation: Home, Activity, Profile and Settings, built for phones
 
 Mainnet deposits are off until the contract has been independently audited. See `docs/mainnet-deployment.md`.
 

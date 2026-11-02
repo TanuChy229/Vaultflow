@@ -145,6 +145,7 @@ export function VaultPanel({ mode, network, data }: Props) {
       <TxStatus state={tx.state} chainId={chainId} />
       <TxButton
         network={network}
+        tone={isDeposit ? 'deposit' : 'withdraw'}
         label={isDeposit ? 'Deposit USDC' : 'Withdraw USDC'}
         blocked={unavailable ? (!vault ? 'Vault not live' : 'Deposits unavailable') : blocked}
         onClick={submit}
