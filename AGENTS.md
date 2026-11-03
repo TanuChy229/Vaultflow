@@ -27,6 +27,9 @@ The testnet owner is a shared platform wallet. For anything the user must admini
 
 ## Design system
 
+Current look: midnight-navy canvas with neon accents (electric blue, cyan, emerald, violet, orange-red), dark glass for surfaces on the canvas and near-opaque light cards for forms and lists. Home shows the balance card, four action cards (2x2) that open the real Send, Receive, Deposit and Withdraw forms in a bottom sheet (`ActionSheet`), recent activity and a brand footer banner.
+
+
 Brand: navy (`--navy-800` #0b2447) and cyan (`--cyan-500` #06b6d4), Space Grotesk + DM Sans. Action gradients live in `src/components/ui.ts` (send blue, receive teal, deposit violet, withdraw amber-orange, locked grey). Deposit and Withdraw are truly disabled (`actionLocks` in `ActionBar.tsx`) until the vault passes the onchain check. Navigation is state-based (`BottomNav`: Home, Activity, Profile, Settings). The Studio watermark in `main.tsx` is lifted above the bottom nav.
 
 ## Key Files

@@ -23,18 +23,23 @@ export function LogoMark({ size = 36 }: { size?: number }) {
   )
 }
 
-export function Logo({ compact = false }: { compact?: boolean }) {
+export function Logo({ compact = false, tone = 'light', subtitle }: { compact?: boolean; tone?: 'light' | 'dark'; subtitle?: React.ReactNode }) {
+  const dark = tone === 'dark'
   return (
     <div className="flex items-center gap-2.5">
       <LogoMark size={compact ? 32 : 38} />
       <div className="leading-none">
-        <span className="display text-[19px] font-bold tracking-tight" style={{ color: 'var(--navy-800)' }}>
-          Vault<span style={{ color: 'var(--cyan-500)' }}>Flow</span>
+        <span className="display text-[19px] font-bold tracking-tight" style={{ color: dark ? '#ffffff' : 'var(--navy-800)' }}>
+          Vault<span style={{ color: dark ? 'var(--cyan-400)' : 'var(--cyan-500)', textShadow: dark ? '0 0 18px rgba(34,211,238,0.55)' : undefined }}>Flow</span>
         </span>
-        {!compact && (
-          <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--subtle)' }}>
-            USDC wallet on Arc
-          </span>
+        {subtitle ? (
+          <span className="mt-1 block">{subtitle}</span>
+        ) : (
+          !compact && (
+            <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: dark ? 'rgba(255,255,255,0.65)' : 'var(--subtle)' }}>
+              USDC wallet on Arc
+            </span>
+          )
         )}
       </div>
     </div>

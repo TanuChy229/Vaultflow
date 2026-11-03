@@ -2,21 +2,21 @@ import type { CSSProperties } from 'react'
 
 export const glass = {
   card: {
-    background: 'rgba(255,255,255,0.64)',
+    background: 'rgba(255,255,255,0.95)',
     backdropFilter: 'blur(24px) saturate(180%)',
     WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-    border: '1px solid rgba(255,255,255,0.68)',
-    boxShadow: '0 8px 32px rgba(18,45,69,0.08), inset 0 1px 0 rgba(255,255,255,0.55)',
+    border: '1px solid rgba(255,255,255,0.8)',
+    boxShadow: '0 12px 36px rgba(2,8,23,0.35), inset 0 1px 0 rgba(255,255,255,0.7)',
   } as CSSProperties,
   inner: {
     background: 'rgba(255,255,255,0.46)',
     border: '1px solid rgba(255,255,255,0.56)',
   } as CSSProperties,
   pill: {
-    background: 'rgba(255,255,255,0.58)',
+    background: 'rgba(255,255,255,0.92)',
     backdropFilter: 'blur(12px)',
     WebkitBackdropFilter: 'blur(12px)',
-    border: '1px solid rgba(255,255,255,0.66)',
+    border: '1px solid rgba(255,255,255,0.8)',
   } as CSSProperties,
 }
 
@@ -34,9 +34,18 @@ export const gradients = {
 } as const
 
 export const shadows = {
-  card: '0 10px 30px rgba(11,36,71,0.08), inset 0 1px 0 rgba(255,255,255,0.6)',
+  card: '0 14px 40px rgba(2,8,23,0.38), inset 0 1px 0 rgba(255,255,255,0.7)',
   send: '0 8px 20px rgba(29,78,216,0.35)',
   receive: '0 8px 20px rgba(4,120,87,0.32)',
   deposit: '0 8px 20px rgba(91,33,182,0.35)',
   withdraw: '0 8px 20px rgba(194,65,12,0.35)',
 } as const
+
+/** Dark glass for surfaces that sit directly on the midnight canvas. */
+export const darkGlass = {
+  background: 'linear-gradient(145deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.04) 100%)',
+  backdropFilter: 'blur(20px) saturate(160%)',
+  WebkitBackdropFilter: 'blur(20px) saturate(160%)',
+  border: '1px solid rgba(255,255,255,0.14)',
+  boxShadow: '0 10px 30px rgba(2,8,23,0.4), inset 0 1px 0 rgba(255,255,255,0.12)',
+} as CSSProperties

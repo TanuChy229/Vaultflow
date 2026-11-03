@@ -12,8 +12,9 @@ function Notice({ tone, children, action }: { tone: 'warn' | 'info'; children: R
       role={warn ? 'alert' : 'note'}
       className="flex items-start gap-3 rounded-2xl p-3 text-xs text-pretty"
       style={{
-        background: warn ? 'rgba(186,43,76,0.08)' : 'rgba(16,97,166,0.07)',
-        border: `1px solid ${warn ? 'rgba(186,43,76,0.25)' : 'rgba(16,97,166,0.2)'}`,
+        background: warn ? '#fff1f3' : '#ecfaff',
+        border: `1px solid ${warn ? '#fecdd6' : '#a5e8f7'}`,
+        boxShadow: '0 8px 24px rgba(2,8,23,0.3)',
         color: 'var(--ink)',
       }}
     >

@@ -4,7 +4,7 @@
 
 :root {
   /* VaultFlow brand: navy + cyan on a cool, bright canvas */
-  --bg-gradient: linear-gradient(180deg, #f3f8fc 0%, #f8fbfd 45%, #f1f6fa 100%);
+  --bg-gradient: linear-gradient(180deg, #040a1a 0%, #071330 48%, #0a1b44 100%);
   --surface-muted: #eef3f8;
   --navy-900: #061429;
   --navy-800: #0b2447;
@@ -22,6 +22,10 @@
   --success: #15803d;
   --danger: #b91c3c;
   --warn: #9a5b00;
+  --electric: #2f7bff;
+  --emerald: #10b981;
+  --violet: #a855f7;
+  --ember: #f4511e;
 }
 
 * {
@@ -30,6 +34,7 @@
 
 body {
   margin: 0;
+  background: #040a1a;
   font-family: 'DM Sans', sans-serif;
   min-height: 100dvh;
   color: var(--ink);
