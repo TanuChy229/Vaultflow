@@ -1,0 +1,17 @@
+{
+  "contract": "VaultFlowPay",
+  "abi": "contracts/abi/VaultFlowPay.abi.json",
+  "source": "contracts/VaultFlowPay.sol",
+  "compiler": { "solc": "0.8.28", "evmVersion": "cancun", "optimizerRuns": 200 },
+  "deployments": {
+    "arc-testnet": {
+      "chainId": 5042002,
+      "address": "0xed9b484ffacbaedcdce549f93e1deec0658f9424",
+      "deployTxHash": "0x8777ac288a27f23852d6f073bb1ef36a8f4f85d9c644b933528b68046cc1e805",
+      "constructorArgs": { "usdc_": "0x3600000000000000000000000000000000000000" },
+      "explorer": "https://explorer.testnet.arc.io/address/0xed9b484ffacbaedcdce549f93e1deec0658f9424",
+      "sourceVerified": true
+    },
+    "arc-mainnet": null
+  }
+}

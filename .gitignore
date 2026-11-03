@@ -12,3 +12,4 @@ traces.jsonl
 console.jsonl
 broadcast
 contracts/deploy.env
+contracts/deploy-pay.env
