@@ -3,15 +3,19 @@ import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import type { Tab } from './ActionBar'
 
-const TITLES: Record<Tab, { title: string; strip: string }> = {
-  send: { title: 'Send USDC', strip: 'linear-gradient(90deg, #3b82ff, #22d3ee)' },
-  receive: { title: 'Receive USDC', strip: 'linear-gradient(90deg, #10b981, #22d3ee)' },
-  deposit: { title: 'Deposit to vault', strip: 'linear-gradient(90deg, #a855f7, #3b82ff)' },
-  withdraw: { title: 'Withdraw from vault', strip: 'linear-gradient(90deg, #f4511e, #fbbf24)' },
+export type SheetKey = Tab | 'morpho-deposit' | 'morpho-withdraw'
+
+const TITLES: Record<SheetKey, { title: string }> = {
+  send: { title: 'Send USDC' },
+  receive: { title: 'Receive USDC' },
+  deposit: { title: 'Deposit to vault' },
+  withdraw: { title: 'Withdraw from vault' },
+  'morpho-deposit': { title: 'Deposit to Morpho vault' },
+  'morpho-withdraw': { title: 'Withdraw from Morpho vault' },
 }
 
 /** Bottom sheet holding the real transaction forms. Closes on Escape, backdrop tap, or the close button. */
-export function ActionSheet({ tab, onClose, children }: { tab: Tab | null; onClose: () => void; children: ReactNode }) {
+export function ActionSheet({ tab, onClose, children }: { tab: SheetKey | null; onClose: () => void; children: ReactNode }) {
   const reduce = useReducedMotion()
   const closeRef = useRef<HTMLButtonElement>(null)
 
@@ -41,27 +45,26 @@ export function ActionSheet({ tab, onClose, children }: { tab: Tab | null; onClo
           exit={{ opacity: 0 }}
           transition={{ duration: reduce ? 0 : 0.18 }}
         >
-          <button type="button" aria-label="Close" tabIndex={-1} className="absolute inset-0 cursor-default" style={{ background: 'rgba(2,8,23,0.7)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }} onClick={onClose} />
+          <button type="button" aria-label="Close" tabIndex={-1} className="absolute inset-0 cursor-default" style={{ background: 'var(--scrim)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }} onClick={onClose} />
           <motion.section
             role="dialog"
             aria-modal="true"
             aria-labelledby="sheet-title"
             className="relative flex max-h-[90dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[32px] sm:rounded-[32px]"
-            style={{ background: 'rgba(255,255,255,0.98)', boxShadow: '0 -20px 60px rgba(2,8,23,0.55)' }}
+            style={{ background: 'var(--sheet)', border: '1px solid var(--line)', boxShadow: '0 -20px 60px rgba(0,0,0,0.25)' }}
             initial={reduce ? false : { y: '100%' }}
             animate={{ y: 0 }}
             exit={reduce ? { opacity: 0 } : { y: '100%' }}
             transition={{ type: 'spring', stiffness: 400, damping: 36 }}
           >
-            <div className="h-1.5 shrink-0" style={{ background: TITLES[tab].strip }} aria-hidden />
-            <div className="flex shrink-0 items-center justify-between px-5 pb-1 pt-3">
+                        <div className="flex shrink-0 items-center justify-between px-5 pb-1 pt-3">
               <div>
-                <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-black/10" aria-hidden />
-                <h2 id="sheet-title" className="display text-xl font-bold" style={{ color: 'var(--navy-800)' }}>
+                <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[var(--line-strong)]" aria-hidden />
+                <h2 id="sheet-title" className="display text-xl font-bold" style={{ color: 'var(--ink)' }}>
                   {TITLES[tab].title}
                 </h2>
               </div>
-              <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="flex size-11 items-center justify-center rounded-full transition-all hover:bg-slate-100 active:scale-95" style={{ background: 'rgba(11,36,71,0.06)' }}>
+              <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="flex size-11 items-center justify-center rounded-full transition-all hover:bg-[var(--surface-3)] active:scale-95" style={{ background: 'var(--surface-2)', color: 'var(--ink)' }}>
                 <X className="size-5" aria-hidden />
               </button>
             </div>

@@ -51,3 +51,15 @@ Public values only. Never put a private key or API secret in `.env` for the fron
 ## Deploying the contract
 
 See `docs/mainnet-deployment.md` for the network facts, checklist, cost estimate, and exact commands. You deploy from your own wallet; keys never go in the app.
+
+## Payment contract
+
+Optional environment variables: `VITE_VAULTFLOWPAY_ADDRESS_5042` and `VITE_VAULTFLOWPAY_ADDRESS_5042002` (public addresses of your deployed VaultFlowPay payment contract on Arc Mainnet and Arc Testnet). When set and verified onchain, the Send sheet offers Pay with receipt (invoice ID and memo).
+
+## Morpho vaults
+
+On Arc Mainnet the Home screen offers **Earn with Morpho**: pick a listed USDC vault from Morpho's API, then deposit and withdraw through your wallet. No extra environment variables are needed. See `docs/morpho-vaults.md`.
+
+## Theme
+
+VaultFlow ships a dark and a light theme. Use the sun/moon button in the top bar or Settings > Appearance (System, Light, Dark). The choice is stored in your browser. All colors are CSS variables in `src/index.css`.

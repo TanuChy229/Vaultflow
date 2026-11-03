@@ -19,9 +19,9 @@ const META: Record<ActivityKind, { label: string; sign: '+' | '-'; icon: ReactNo
 
 function StatusChip({ status }: { status: 'success' | 'pending' | 'failed' }) {
   const styles = {
-    success: { bg: 'rgba(26,128,71,0.12)', fg: 'var(--success)', text: 'Success' },
-    pending: { bg: 'rgba(154,91,0,0.12)', fg: 'var(--warn)', text: 'Pending' },
-    failed: { bg: 'rgba(186,43,76,0.12)', fg: 'var(--danger)', text: 'Failed' },
+    success: { bg: 'color-mix(in srgb, var(--success) 14%, transparent)', fg: 'var(--success)', text: 'Success' },
+    pending: { bg: 'color-mix(in srgb, var(--warn) 14%, transparent)', fg: 'var(--warn)', text: 'Pending' },
+    failed: { bg: 'color-mix(in srgb, var(--danger) 14%, transparent)', fg: 'var(--danger)', text: 'Failed' },
   }[status]
   return (
     <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ background: styles.bg, color: styles.fg }}>
@@ -46,11 +46,11 @@ export function Row({ item, network }: { item: Activity; network: VaultNetwork }
         href={buildTxExplorerUrl(network.chainId, item.hash)}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-16 items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-white/60"
+        className="flex min-h-16 items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-[var(--surface-3)]"
       >
         <span
           className="flex size-9 shrink-0 items-center justify-center rounded-full"
-          style={{ background: incoming ? 'rgba(26,128,71,0.12)' : 'rgba(18,45,69,0.08)', color: incoming ? 'var(--success)' : 'var(--ink)' }}
+          style={{ background: incoming ? 'color-mix(in srgb, var(--success) 14%, transparent)' : 'var(--surface-2)', color: incoming ? 'var(--success)' : 'var(--ink)' }}
         >
           {meta.icon}
         </span>
@@ -98,9 +98,9 @@ function SessionRow({ tx, network }: { tx: SessionTx; network: VaultNetwork }) {
         href={buildTxExplorerUrl(network.chainId, tx.hash)}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex min-h-16 items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-white/60"
+        className="flex min-h-16 items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-[var(--surface-3)]"
       >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ background: 'rgba(18,45,69,0.08)' }}>
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ background: 'var(--surface-2)' }}>
           {icon}
         </span>
         <span className="min-w-0 flex-1">

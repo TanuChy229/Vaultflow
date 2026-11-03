@@ -30,7 +30,7 @@ export function Avatar({ address, size = 40, ring = false }: { address?: string;
   return (
     <span
       className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full"
-      style={{ width: size, height: size, boxShadow: ring ? '0 0 0 3px rgba(34,211,238,0.55), 0 6px 16px rgba(11,36,71,0.25)' : '0 2px 8px rgba(11,36,71,0.2)' }}
+      style={{ width: size, height: size, boxShadow: ring ? '0 0 0 2px var(--line-strong)' : 'none' }}
       aria-hidden
     >
       <svg width={size} height={size} viewBox="0 0 50 50">

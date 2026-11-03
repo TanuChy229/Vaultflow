@@ -1,27 +1,24 @@
-import { motion, useReducedMotion } from 'framer-motion'
-import { Download, HandCoins, Inbox, Lock, Send, type LucideIcon } from 'lucide-react'
+import { motion, useAnimationControls, useReducedMotion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowDownToLine, ArrowUpFromLine, Download, Lock, Send, type LucideIcon } from 'lucide-react'
 import type { VaultData } from '@/hooks/useVaultData'
 import type { VaultNetwork } from '@/vaultflow/network'
-import { Icon3D } from './Icon3D'
 
 export type Tab = 'send' | 'receive' | 'deposit' | 'withdraw'
 
 interface Action {
   id: Tab
   label: string
-  hint: string
   icon: LucideIcon
-  card: string
-  hi: string
-  lo: string
-  glow: string
+  /** Direction the icon nudges on tap, hinting where the money goes. */
+  nudge: { x: number; y: number }
 }
 
 const ACTIONS: Action[] = [
-  { id: 'send', label: 'Send', hint: 'Pay any address', icon: Send, card: 'linear-gradient(150deg, #3b82ff 0%, #1d4ed8 55%, #112c86 100%)', hi: '#7db0ff', lo: '#1d4ed8', glow: 'rgba(47,123,255,0.65)' },
-  { id: 'receive', label: 'Receive', hint: 'Get paid in USDC', icon: Download, card: 'linear-gradient(150deg, #10b981 0%, #047857 55%, #05402f 100%)', hi: '#6ee7b7', lo: '#059669', glow: 'rgba(16,185,129,0.6)' },
-  { id: 'deposit', label: 'Deposit', hint: 'Add to your vault', icon: Inbox, card: 'linear-gradient(150deg, #b366ff 0%, #6d28d9 55%, #34107a 100%)', hi: '#d8b4fe', lo: '#7c3aed', glow: 'rgba(168,85,247,0.65)' },
-  { id: 'withdraw', label: 'Withdraw', hint: 'Back to your wallet', icon: HandCoins, card: 'linear-gradient(150deg, #f4511e 0%, #c2261c 55%, #7a1410 100%)', hi: '#ffab91', lo: '#dc3b1a', glow: 'rgba(244,81,30,0.6)' },
+  { id: 'send', label: 'Send', icon: Send, nudge: { x: 5, y: -5 } },
+  { id: 'receive', label: 'Receive', icon: Download, nudge: { x: 0, y: 5 } },
+  { id: 'deposit', label: 'Deposit', icon: ArrowDownToLine, nudge: { x: 0, y: 5 } },
+  { id: 'withdraw', label: 'Withdraw', icon: ArrowUpFromLine, nudge: { x: 0, y: -5 } },
 ]
 
 export type Locks = Record<'deposit' | 'withdraw', string | undefined>
@@ -63,64 +60,138 @@ interface Props {
   connected: boolean
 }
 
-/** Four glowing action cards in a two-column grid. Locked cards are genuinely disabled and say why. */
-export function ActionBar({ onOpen, locks, connected }: Props) {
+/** Time the tap animation gets to play before the sheet slides in. */
+const OPEN_DELAY_MS = 260
+
+/** Six sparks that burst outward from the icon on every tap. */
+const SPARKS = [0, 60, 120, 180, 240, 300].map((deg) => ({ x: Math.cos((deg * Math.PI) / 180) * 34, y: Math.sin((deg * Math.PI) / 180) * 34 }))
+
+interface ButtonProps {
+  action: Action
+  index: number
+  lock?: string
+  needsWallet: boolean
+  onOpen: (tab: Tab) => void
+}
+
+/** One action. Every tap plays a ripple ring and a directional icon nudge, then opens its sheet. */
+function ActionButton({ action: a, index, lock, needsWallet, onOpen }: ButtonProps) {
   const reduce = useReducedMotion()
+  const iconControls = useAnimationControls()
+  const circleControls = useAnimationControls()
+  const [ripple, setRipple] = useState(0)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const locked = Boolean(lock)
+
+  const tap = () => {
+    if (reduce) {
+      onOpen(a.id)
+      return
+    }
+    setRipple((n) => n + 1)
+    const { x, y } = a.nudge
+    void iconControls.start({
+      x: [0, x * 2, -x * 0.4, 0],
+      y: [0, y * 2, -y * 0.4, 0],
+      scale: [1, 1.4, 0.92, 1],
+      rotate: [0, -14, 8, 0],
+      transition: { duration: 0.6, ease: 'easeOut', times: [0, 0.35, 0.7, 1] },
+    })
+    void circleControls.start({ opacity: [0, 1, 0], transition: { duration: 0.6, ease: 'easeOut' } })
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => onOpen(a.id), OPEN_DELAY_MS)
+  }
+
+  return (
+    <motion.button
+      type="button"
+      disabled={locked}
+      onClick={tap}
+      initial={reduce ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileTap={reduce || locked ? undefined : { scale: 0.9 }}
+      transition={{ duration: 0.28, delay: reduce ? 0 : index * 0.04, ease: [0.25, 0.1, 0.25, 1] }}
+      className="group flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-2xl px-1 py-3 transition-colors duration-200 enabled:hover:bg-[var(--surface-3)] disabled:cursor-not-allowed"
+      aria-label={locked ? `${a.label} (unavailable: ${lock})` : a.label}
+    >
+      <span
+        className="relative flex size-12 items-center justify-center rounded-full"
+        style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', color: locked ? 'var(--subtle)' : 'var(--ink)', opacity: locked ? 0.55 : 1 }}
+      >
+        <motion.span
+          animate={circleControls}
+          initial={{ opacity: 0 }}
+          className="pointer-events-none absolute inset-0 rounded-full"
+          style={{ background: 'var(--accent-soft)', boxShadow: '0 0 20px 2px var(--accent-glow)' }}
+          aria-hidden
+        />
+        {ripple > 0 && (
+          <span key={ripple} className="pointer-events-none absolute inset-0" aria-hidden>
+            {[0, 0.12].map((delay, ring) => (
+              <motion.span
+                key={ring}
+                className="absolute inset-0 rounded-full"
+                style={{ border: '2px solid var(--accent)' }}
+                initial={{ opacity: 0.8, scale: 0.9 }}
+                animate={{ opacity: 0, scale: ring === 0 ? 1.9 : 2.5 }}
+                transition={{ duration: 0.6, delay, ease: 'easeOut' }}
+              />
+            ))}
+            {SPARKS.map((spark, n) => (
+              <motion.span
+                key={n}
+                className="absolute left-1/2 top-1/2 -ml-[3px] -mt-[3px] size-1.5 rounded-full"
+                style={{ background: n % 2 ? 'var(--ink)' : 'var(--accent)' }}
+                initial={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                animate={{ opacity: 0, x: spark.x, y: spark.y, scale: 0.3 }}
+                transition={{ duration: 0.55, ease: 'easeOut' }}
+              />
+            ))}
+          </span>
+        )}
+        <motion.span animate={iconControls} className="flex items-center justify-center">
+          <a.icon className="size-5" strokeWidth={1.9} aria-hidden />
+        </motion.span>
+        {locked && (
+          <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full" style={{ background: 'var(--sheet)', border: '1px solid var(--line)' }}>
+            <Lock className="size-2.5" style={{ color: 'var(--muted)' }} aria-hidden />
+          </span>
+        )}
+      </span>
+      <span className="text-[13px] font-medium leading-none" style={{ color: locked ? 'var(--subtle)' : 'var(--ink)' }}>
+        {a.label}
+      </span>
+      {(locked || needsWallet) && (
+        <span className="-mt-1 text-[10px] leading-none" style={{ color: 'var(--subtle)' }}>
+          {locked ? shortLock(lock ?? '') : 'Connect wallet'}
+        </span>
+      )}
+    </motion.button>
+  )
+}
+
+/**
+ * Four quiet actions in one row. Send is the single emphasized action; the rest are neutral.
+ * Locked actions are genuinely disabled, show a lock, and the reason is printed underneath.
+ */
+export function ActionBar({ onOpen, locks, connected }: Props) {
   const firstReason = locks.deposit ?? locks.withdraw
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-3" role="group" aria-label="Actions">
+      <div className="grid grid-cols-4 gap-2" role="group" aria-label="Actions">
         {ACTIONS.map((a, i) => {
           const lock = a.id === 'deposit' ? locks.deposit : a.id === 'withdraw' ? locks.withdraw : undefined
-          const locked = Boolean(lock)
-          const needsWallet = !connected && !locked && (a.id === 'send' || a.id === 'receive')
-          return (
-            <motion.button
-              key={a.id}
-              type="button"
-              disabled={locked}
-              onClick={() => onOpen(a.id)}
-              initial={reduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: reduce ? 0 : i * 0.06, ease: [0.25, 0.1, 0.25, 1] }}
-              className="group relative min-h-[136px] overflow-hidden rounded-[26px] p-4 text-left text-white transition-[transform,filter,box-shadow] duration-200 enabled:hover:-translate-y-1 enabled:hover:brightness-110 enabled:active:scale-[0.97] disabled:cursor-not-allowed"
-              style={
-                locked
-                  ? { background: 'linear-gradient(150deg, #3b4a63 0%, #1e293b 100%)', boxShadow: '0 0 0 1px rgba(255,255,255,0.1), 0 10px 22px rgba(2,8,23,0.4)' }
-                  : { background: a.card, boxShadow: `0 0 0 1px rgba(255,255,255,0.26), 0 16px 34px ${a.glow}, inset 0 1px 0 rgba(255,255,255,0.35)` }
-              }
-              aria-label={locked ? `${a.label} (unavailable: ${lock})` : a.label}
-            >
-              <span className="pointer-events-none absolute -right-8 -top-10 size-32 rounded-full" style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.28) 0%, transparent 68%)' }} aria-hidden />
-              <a.icon className="pointer-events-none absolute -bottom-5 -right-4 size-24 -rotate-12 text-white/10" aria-hidden />
-              <div className={locked ? 'opacity-60 grayscale' : undefined}>
-                <Icon3D icon={a.icon} hi={locked ? '#94a3b8' : a.hi} lo={locked ? '#475569' : a.lo} glow={locked ? 'rgba(0,0,0,0.3)' : a.glow} size={52} />
-              </div>
-              <div className="relative mt-3">
-                <p className="display text-lg font-bold leading-none">{a.label}</p>
-                <p className="mt-1 flex items-center gap-1 text-xs font-medium text-white/85">
-                  {locked ? (
-                    <>
-                      <Lock className="size-3 shrink-0" aria-hidden /> {shortLock(lock ?? '')}
-                    </>
-                  ) : needsWallet ? (
-                    'Connect wallet first'
-                  ) : (
-                    a.hint
-                  )}
-                </p>
-              </div>
-            </motion.button>
-          )
+          const needsWallet = !connected && !lock && (a.id === 'send' || a.id === 'receive')
+          return <ActionButton key={a.id} action={a} index={i} lock={lock} needsWallet={needsWallet} onOpen={onOpen} />
         })}
       </div>
       {firstReason && (
-        <p className="mt-3 flex items-start gap-2 rounded-2xl px-3 py-2.5 text-xs text-pretty text-white/85" style={{ background: 'rgba(251,191,36,0.12)', border: '1px solid rgba(251,191,36,0.35)' }} role="status">
-          <Lock className="mt-0.5 size-3.5 shrink-0 text-amber-300" aria-hidden />
-          <span>
-            <strong className="text-amber-200">Unavailable:</strong> {firstReason} Send and Receive still work.
-          </span>
+        <p className="mt-3 flex items-start gap-2 rounded-xl px-3 py-2.5 text-xs text-pretty" style={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--muted)' }} role="status">
+          <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+          <span>{firstReason} Send and Receive still work.</span>
         </p>
       )}
     </div>

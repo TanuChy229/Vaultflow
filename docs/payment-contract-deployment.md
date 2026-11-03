@@ -60,3 +60,17 @@ the settings below it produces the same executable code as the tested contract (
 7. When it confirms, copy the **transaction hash** from the wallet or Remix. The contract address is in the receipt.
 8. Check it: `bun run scripts/verify-pay-deployment.ts --tx <hash> --chain 5042` (needs `forge build` first).
 9. Verify the source in Arc Explorer: contract page, Verify and Publish, single file, compiler 0.8.28, optimizer 200 runs, EVM cancun, paste the flat file, constructor argument `0x3600000000000000000000000000000000000000` ABI-encoded (`000000000000000000000000` + `3600000000000000000000000000000000000000` = 64 hex characters).
+
+## Using the contract in the app
+
+The Send sheet has a **Pay with receipt** tab. It pays through VaultFlowPay: you enter a recipient, amount, optional invoice ID
+(text is hashed with keccak256, or paste a 32-byte 0x value, or press Random) and an optional memo. If your USDC allowance is short, the app first asks you to
+approve exactly the payment amount (never unlimited), then sends the payment. The app only enables it after checking the configured
+address onchain: it must contain a known VaultFlowPay build, use the official USDC, and reject a zero-amount `pay`.
+
+Configuration (public values, in `.env`): `VITE_VAULTFLOWPAY_ADDRESS_5042` for Arc Mainnet and `VITE_VAULTFLOWPAY_ADDRESS_5042002` for Arc Testnet.
+Testnet is already set. For mainnet, after your Remix deployment confirms:
+
+`bun run scripts/verify-pay-deployment.ts --tx <deploymentTxHash> --chain 5042 --write-env`
+
+then restart the dev server. Until then the tab shows that the payment contract is not deployed on mainnet.

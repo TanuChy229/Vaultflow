@@ -26,8 +26,8 @@ export function ProfileCard({ network }: { network: VaultNetwork }) {
   if (!guard.isConnected || !guard.address) {
     return (
       <section className="rounded-3xl p-6 text-center" style={{ ...glass.card, boxShadow: shadows.card }}>
-        <div className="mx-auto mb-3 flex size-20 items-center justify-center rounded-full" style={{ background: 'rgba(11,36,71,0.07)' }}>
-          <ShieldCheck className="size-8" style={{ color: 'var(--navy-700)' }} aria-hidden />
+        <div className="mx-auto mb-3 flex size-20 items-center justify-center rounded-full" style={{ background: 'var(--surface-2)' }}>
+          <ShieldCheck className="size-8" style={{ color: 'var(--accent)' }} aria-hidden />
         </div>
         <h2 className="display text-lg font-bold">No wallet connected</h2>
         <p className="mt-1 text-sm text-pretty" style={{ color: 'var(--muted)' }}>
@@ -39,7 +39,7 @@ export function ProfileCard({ network }: { network: VaultNetwork }) {
 
   return (
     <section className="overflow-hidden rounded-3xl" style={{ ...glass.card, boxShadow: shadows.card }} aria-label="Wallet profile">
-      <div className="h-16" style={{ background: 'linear-gradient(135deg, #0b2447 0%, #0e7490 100%)' }} aria-hidden />
+      <div className="h-16" style={{ background: 'linear-gradient(135deg, var(--accent-soft) 0%, transparent 100%)' }} aria-hidden />
       <div className="-mt-9 px-5 pb-5">
         <Avatar address={guard.address} size={72} ring />
         <div className="mt-3 flex items-center justify-between gap-2">
@@ -55,15 +55,15 @@ export function ProfileCard({ network }: { network: VaultNetwork }) {
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-white" style={{ background: 'linear-gradient(135deg, #0b2447 0%, #0f3460 100%)' }}>
-            <span className="size-1.5 rounded-full" style={{ background: network.isMainnet ? 'var(--cyan-400)' : '#f59e0b' }} aria-hidden />
+          <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold" style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', color: 'var(--ink)' }}>
+            <span className="size-1.5 rounded-full" style={{ background: network.isMainnet ? 'var(--accent-hover)' : 'var(--warn)' }} aria-hidden />
             {network.name} · {network.chainId}
           </span>
           <span
             className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
-            style={guard.wrongChain ? { background: 'rgba(185,28,60,0.1)', color: 'var(--danger)' } : { background: 'rgba(21,128,61,0.1)', color: 'var(--success)' }}
+            style={guard.wrongChain ? { background: 'color-mix(in srgb, var(--danger) 12%, transparent)', color: 'var(--danger)' } : { background: 'color-mix(in srgb, var(--success) 12%, transparent)', color: 'var(--success)' }}
           >
-            <span className="size-1.5 rounded-full" style={{ background: guard.wrongChain ? 'var(--danger)' : '#22c55e' }} aria-hidden />
+            <span className="size-1.5 rounded-full" style={{ background: guard.wrongChain ? 'var(--danger)' : 'var(--success)' }} aria-hidden />
             {guard.wrongChain ? 'Wrong network' : 'Connected'}
           </span>
         </div>
@@ -74,7 +74,7 @@ export function ProfileCard({ network }: { network: VaultNetwork }) {
         </dl>
 
         {guard.wrongChain && (
-          <button type="button" onClick={guard.switchToTarget} disabled={guard.isSwitching} className="mt-3 min-h-11 w-full rounded-2xl text-sm font-semibold text-white transition-all active:scale-[0.98] disabled:opacity-60" style={{ background: 'var(--accent)' }}>
+          <button type="button" onClick={guard.switchToTarget} disabled={guard.isSwitching} className="mt-3 min-h-11 w-full rounded-2xl text-sm font-semibold transition-all active:scale-[0.98] disabled:opacity-60" style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}>
             {guard.isSwitching ? 'Switching…' : `Switch wallet to ${network.name}`}
           </button>
         )}
@@ -84,7 +84,7 @@ export function ProfileCard({ network }: { network: VaultNetwork }) {
             href={buildAddressExplorerUrl(network.chainId, guard.address)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl text-sm font-semibold transition-all hover:bg-white active:scale-[0.98]"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl text-sm font-semibold transition-all hover:bg-[var(--surface-3)] active:scale-[0.98]"
             style={glass.pill}
           >
             Explorer <ExternalLink className="size-3.5" aria-hidden />
@@ -92,7 +92,7 @@ export function ProfileCard({ network }: { network: VaultNetwork }) {
           <button
             type="button"
             onClick={() => disconnect()}
-            className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl text-sm font-semibold transition-all hover:bg-white active:scale-[0.98]"
+            className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl text-sm font-semibold transition-all hover:bg-[var(--surface-3)] active:scale-[0.98]"
             style={{ ...glass.pill, color: 'var(--danger)' }}
           >
             <LogOut className="size-4" aria-hidden /> Disconnect

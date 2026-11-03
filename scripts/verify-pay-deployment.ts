@@ -9,7 +9,7 @@
  * (USDC immutable masked; run `forge build` first), the immutable token equals the official Arc USDC,
  * and pay() rejects a zero-amount call exactly as the source says it should.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { appendFileSync, existsSync, readFileSync } from 'node:fs'
 import {
   BaseError,
   ContractFunctionRevertedError,
@@ -151,3 +151,14 @@ if (failures.length) {
   process.exit(1)
 }
 console.log('\nVERIFIED: this contract is a genuine VaultFlowPay deployment on this network.')
+
+if (args.includes('--write-env') && address) {
+  const key = `VITE_VAULTFLOWPAY_ADDRESS_${chain.id}`
+  const current = existsSync('.env') ? readFileSync('.env', 'utf8') : ''
+  if (new RegExp(`^${key}=.+`, 'm').test(current)) {
+    console.log(`.env already sets ${key}. Edit it by hand if you want to replace it.`)
+  } else {
+    appendFileSync('.env', `${current && !current.endsWith('\n') ? '\n' : ''}${key}=${address}\n`)
+    console.log(`Appended to .env:\n${key}=${address}\nRestart the dev server so Vite reloads .env.`)
+  }
+}

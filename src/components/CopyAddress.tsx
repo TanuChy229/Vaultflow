@@ -23,7 +23,7 @@ export function CopyAddress({ address, label = 'Copy address', className }: { ad
       aria-label={label}
       title={label}
       className={cn('inline-flex size-10 items-center justify-center rounded-full transition-all hover:scale-105 active:scale-95', className)}
-      style={{ background: 'rgba(11,36,71,0.07)', color: 'var(--navy-800)' }}
+      style={{ background: 'var(--surface-2)', color: 'var(--ink)' }}
     >
       {copied ? <Check className="size-4" style={{ color: 'var(--success)' }} /> : <Copy className="size-4" />}
     </button>

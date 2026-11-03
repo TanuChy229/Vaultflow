@@ -10,11 +10,11 @@ import { fmtExact, shortAddress } from '@/vaultflow/format'
 import type { VaultNetwork } from '@/vaultflow/network'
 
 const onDark = {
-  label: 'rgba(255,255,255,0.72)',
-  hint: 'rgba(255,255,255,0.6)',
-  tile: { background: 'rgba(255,255,255,0.09)', border: '1px solid rgba(255,255,255,0.16)' },
-  error: '#fca5a5',
-  warn: '#fcd34d',
+  label: 'var(--muted)',
+  hint: 'var(--muted)',
+  tile: { background: 'var(--surface)', border: '1px solid var(--line)' },
+  error: 'var(--danger)',
+  warn: 'var(--warn)',
 }
 
 /** One read, honestly: skeleton while loading, an error on failure, a number only after success. */
@@ -27,7 +27,7 @@ function Reading({ state, decimals }: { state: ReadState; decimals: number }): R
       </span>
     )
   }
-  return <span className="inline-block h-5 w-16 animate-pulse rounded bg-white/20" aria-label="Loading" />
+  return <span className="inline-block h-5 w-16 animate-pulse rounded bg-[var(--skeleton)]" aria-label="Loading" />
 }
 
 export function BalanceHero({ network, data }: { network: VaultNetwork; data: VaultData }) {
@@ -41,41 +41,29 @@ export function BalanceHero({ network, data }: { network: VaultNetwork; data: Va
   const total = wallet.erc20.value !== undefined && vaultOk ? wallet.erc20.value + (data.vaultBalance ?? 0n) : undefined
   const firstError = wallet.erc20.error ?? (network.vault ? data.vaultError : undefined)
   const status = !guard.isConnected
-    ? { text: 'Wallet disconnected', color: '#fbbf24' }
+    ? { text: 'Wallet disconnected', color: 'var(--warn)' }
     : guard.wrongChain
-      ? { text: 'Wrong network', color: '#fb7185' }
-      : { text: `Connected${guard.address ? ` · ${shortAddress(guard.address)}` : ''} · ${network.name}`, color: '#34d399' }
+      ? { text: 'Wrong network', color: 'var(--danger)' }
+      : { text: `Connected${guard.address ? ` · ${shortAddress(guard.address)}` : ''} · ${network.name}`, color: 'var(--success)' }
 
   return (
     <section
-      className="relative overflow-hidden rounded-b-[56px] rounded-t-[32px] p-5 pb-7 text-white"
-      style={{ background: 'linear-gradient(150deg, #0a2470 0%, #0b2a7a 34%, #0a1a4a 70%, #060f2e 100%)', boxShadow: '0 0 0 1px rgba(34,211,238,0.35), 0 24px 56px rgba(47,123,255,0.30), inset 0 1px 0 rgba(255,255,255,0.22)' }}
+      className="relative overflow-hidden rounded-[28px] p-5 text-[color:var(--ink)]"
+      style={{ background: 'linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%)', border: '1px solid var(--line)', boxShadow: 'var(--card-shadow)' }}
       aria-label="USDC balance"
     >
-      <div className="pointer-events-none absolute -right-14 -top-20 size-60 rounded-full" style={{ background: 'radial-gradient(circle, rgba(34,211,238,0.42) 0%, transparent 68%)' }} aria-hidden />
-      <div className="pointer-events-none absolute -bottom-24 -left-12 size-64 rounded-full" style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.34) 0%, transparent 70%)' }} aria-hidden />
-      <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full opacity-30" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden>
-        <path d="M0 40 C 80 8, 160 8, 220 30 S 340 56, 400 20 L400 64 L0 64 Z" fill="url(#hero-wave)" />
-        <defs>
-          <linearGradient id="hero-wave" x1="0" x2="1">
-            <stop offset="0" stopColor="#22d3ee" stopOpacity="0.5" />
-            <stop offset="1" stopColor="#a855f7" stopOpacity="0.5" />
-          </linearGradient>
-        </defs>
-      </svg>
-
       <div className="relative">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-3">
-            <span className="relative flex size-12 items-center justify-center rounded-full" style={{ background: 'radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), rgba(47,123,255,0.25) 60%)', boxShadow: '0 0 0 1px rgba(255,255,255,0.35), 0 0 26px rgba(34,211,238,0.65), 0 0 60px rgba(47,123,255,0.45)' }}>
-              <TokenUSDC variant="branded" size={34} aria-hidden />
+            <span className="relative flex size-11 items-center justify-center rounded-full" style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
+              <TokenUSDC variant="branded" size={30} aria-hidden />
             </span>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em]" style={{ color: onDark.label }}>
+              <p className="text-[11px] font-medium uppercase tracking-[0.12em]" style={{ color: onDark.label }}>
                 Total USDC
               </p>
-              <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: status.color }}>
-                <span className="size-1.5 rounded-full" style={{ background: status.color, boxShadow: `0 0 8px ${status.color}` }} aria-hidden />
+              <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-medium" style={{ color: status.color }}>
+                <span className="size-1.5 rounded-full" style={{ background: status.color }} aria-hidden />
                 {status.text}
               </p>
             </div>
@@ -87,8 +75,8 @@ export function BalanceHero({ network, data }: { network: VaultNetwork; data: Va
               disabled={data.fetching}
               aria-label="Refresh balances"
               title="Refresh balances"
-              className="flex size-11 items-center justify-center rounded-full transition-all hover:bg-white/20 active:scale-95 disabled:opacity-60"
-              style={{ background: 'rgba(255,255,255,0.12)', border: '1px solid rgba(255,255,255,0.18)' }}
+              className="flex size-11 items-center justify-center rounded-full transition-all hover:bg-[var(--skeleton)] active:scale-95 disabled:opacity-60"
+              style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}
             >
               <RefreshCw className={`size-4 ${data.fetching ? 'animate-spin' : ''}`} />
             </button>
@@ -99,7 +87,7 @@ export function BalanceHero({ network, data }: { network: VaultNetwork; data: Va
           <div className="mt-3 flex items-baseline gap-2">
             {ready ? (
               total !== undefined ? (
-                <motion.span key={total.toString()} initial={{ opacity: 0.5, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="display text-[40px] font-bold leading-none tabular-nums min-[380px]:text-5xl">
+                <motion.span key={total.toString()} initial={{ opacity: 0.5, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="display text-[40px] font-semibold leading-none tabular-nums min-[380px]:text-5xl">
                   {fmtExact(total, d)}
                 </motion.span>
               ) : firstError ? (
@@ -107,7 +95,7 @@ export function BalanceHero({ network, data }: { network: VaultNetwork; data: Va
                   Unavailable
                 </span>
               ) : (
-                <span className="inline-block h-11 w-44 animate-pulse rounded-xl bg-white/20" aria-label="Loading" />
+                <span className="inline-block h-11 w-44 animate-pulse rounded-xl bg-[var(--skeleton)]" aria-label="Loading" />
               )
             ) : (
               <span className="display text-5xl font-bold leading-none">—</span>
@@ -122,7 +110,7 @@ export function BalanceHero({ network, data }: { network: VaultNetwork; data: Va
             <p className="mt-1 text-xs text-pretty" style={{ color: onDark.hint }}>Your wallet is disconnected, so no balances are shown. Nothing here is simulated.</p>
             <ConnectKitButton.Custom>
               {({ show, isConnecting }) => (
-                <button type="button" onClick={show} disabled={isConnecting} className="group mt-4 flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97]" style={{ background: 'linear-gradient(135deg, #2f7bff 0%, #06b6d4 55%, #10b981 100%)', boxShadow: '0 0 0 1px rgba(255,255,255,0.3), 0 10px 28px rgba(6,182,212,0.55)' }}>
+                <button type="button" onClick={show} disabled={isConnecting} className="mt-4 flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold transition-all hover:brightness-110 active:scale-[0.97]" style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}>
                   <Wallet className="size-4" aria-hidden /> {isConnecting ? 'Connecting…' : 'Connect wallet'}
                 </button>
               )}
@@ -160,7 +148,7 @@ export function BalanceHero({ network, data }: { network: VaultNetwork; data: Va
                       Unavailable
                     </span>
                   ) : (
-                    <span className="inline-block h-5 w-16 animate-pulse rounded bg-white/20" aria-label="Loading" />
+                    <span className="inline-block h-5 w-16 animate-pulse rounded bg-[var(--skeleton)]" aria-label="Loading" />
                   )}
                 </p>
                 <p className="text-[10px]" style={{ color: onDark.hint }}>
@@ -174,19 +162,19 @@ export function BalanceHero({ network, data }: { network: VaultNetwork; data: Va
               <dl className="mt-1 space-y-1.5 tabular-nums">
                 <div className="flex justify-between gap-3">
                   <dt>USDC token {shortAddress(network.usdc)}, balanceOf (6 decimals)</dt>
-                  <dd className="font-semibold text-white">
+                  <dd className="font-semibold text-[color:var(--ink)]">
                     <Reading state={wallet.erc20} decimals={d} />
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt>Native gas token, eth_getBalance (18 decimals)</dt>
-                  <dd className="font-semibold text-white">
+                  <dd className="font-semibold text-[color:var(--ink)]">
                     <Reading state={wallet.native} decimals={18} />
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt>Wallet provider chain</dt>
-                  <dd className="font-semibold text-white">{wallet.providerChainId ?? 'not reported'}</dd>
+                  <dd className="font-semibold text-[color:var(--ink)]">{wallet.providerChainId ?? 'not reported'}</dd>
                 </div>
               </dl>
               <p className="mt-2 text-pretty" style={{ color: onDark.hint }}>
@@ -210,7 +198,7 @@ export function BalanceHero({ network, data }: { network: VaultNetwork; data: Va
         {guard.isConnected && guard.wrongChain && (
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs" style={{ color: onDark.warn }}>
             <span>Balances hidden: your wallet is on a different network.</span>
-            <button type="button" onClick={guard.switchToTarget} disabled={guard.isSwitching} className="min-h-9 rounded-full px-3 font-semibold text-white disabled:opacity-60" style={{ background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.3)' }}>
+            <button type="button" onClick={guard.switchToTarget} disabled={guard.isSwitching} className="min-h-9 rounded-full px-3 font-semibold text-[color:var(--ink)] disabled:opacity-60" style={{ background: 'var(--surface-3)', border: '1px solid var(--line)' }}>
               {guard.isSwitching ? 'Switching…' : `Switch to ${network.name}`}
             </button>
           </div>

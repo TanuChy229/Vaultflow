@@ -2,30 +2,72 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  /* VaultFlow brand: navy + cyan on a cool, bright canvas */
-  --bg-gradient: linear-gradient(180deg, #040a1a 0%, #071330 48%, #0a1b44 100%);
-  --surface-muted: #eef3f8;
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  /* Arc Dark, restrained: midnight canvas, quiet glass, one pale-blue accent. */
+  --bg: #060b18;
+  --bg-gradient: radial-gradient(120% 55% at 50% -12%, #12234a 0%, rgba(18, 35, 74, 0) 62%), #060b18;
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-2: rgba(255, 255, 255, 0.06);
+  --surface-3: rgba(255, 255, 255, 0.1);
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --ink: #eef2fa;
+  --ink-2: #cbd5e6;
+  --muted: #93a0b8;
+  --subtle: #7d8aa3;
+  --accent: #8ecbff;
+  --accent-ink: #061226;
+  --accent-hover: #8ecbff;
+  --accent-soft: rgba(142, 203, 255, 0.12);
+  --accent-glow: rgba(125, 189, 245, 0.18);
+  --focus: #8ecbff;
+  --success: #4ade80;
+  --danger: #fb7185;
+  --warn: #fbbf24;
+  --sheet: #0d1526;
+  --nav: rgba(13, 21, 38, 0.88);
+  --nav-fade: rgba(6, 11, 24, 0.94);
+  --scrim: rgba(3, 6, 14, 0.72);
+  --skeleton: rgba(255, 255, 255, 0.12);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --navy-900: #061429;
   --navy-800: #0b2447;
   --navy-700: #0f3460;
   --cyan-400: #22d3ee;
   --cyan-500: #06b6d4;
-  --ink: #0b1b33;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  /* Arc Light, restrained: warm off-white canvas, white cards, navy accent. */
+  --bg: #f4f5f7;
+  --bg-gradient: linear-gradient(180deg, #f8f9fb 0%, #f1f3f6 100%);
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --surface-3: #e7ebf0;
+  --line: #e2e6ed;
+  --line-strong: #cdd4de;
+  --ink: #0f1729;
   --ink-2: #334155;
-  --muted: #546178;
-  --subtle: #6b7a90;
-  --border: rgba(11, 36, 71, 0.12);
-  --accent: #0b2447;
-  --accent-hover: #0e7490;
-  --focus: #22d3ee;
+  --muted: #566175;
+  --subtle: #67738a;
+  --accent: #0f2a4a;
+  --accent-ink: #ffffff;
+  --accent-hover: #1a4f9c;
+  --accent-soft: rgba(15, 42, 74, 0.07);
+  --accent-glow: rgba(15, 42, 74, 0.18);
+  --focus: #1a4f9c;
   --success: #15803d;
   --danger: #b91c3c;
   --warn: #9a5b00;
-  --electric: #2f7bff;
-  --emerald: #10b981;
-  --violet: #a855f7;
-  --ember: #f4511e;
+  --sheet: #ffffff;
+  --nav: rgba(255, 255, 255, 0.92);
+  --nav-fade: rgba(244, 245, 247, 0.95);
+  --scrim: rgba(15, 23, 41, 0.38);
+  --skeleton: rgba(15, 23, 41, 0.08);
+  --card-shadow: 0 1px 2px rgba(15, 23, 41, 0.05), 0 8px 24px rgba(15, 23, 41, 0.06);
 }
 
 * {
@@ -34,11 +76,19 @@
 
 body {
   margin: 0;
-  background: #040a1a;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  background: var(--bg);
   font-family: 'DM Sans', sans-serif;
   min-height: 100dvh;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
+}
+
+input,
+textarea,
+select {
+  color: var(--ink);
+  font: inherit;
 }
 
 .display {

@@ -4,7 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="generator" content="Arc Studio by Circle — https://studio.arc.io" />
+    <meta name="color-scheme" content="dark light" />
     <title>VaultFlow</title>
+    <script>
+      // Set the theme before first paint so there is no flash. Saved choice wins, otherwise the system setting.
+      try {
+        var saved = localStorage.getItem('vaultflow:theme');
+        var theme = saved === 'light' || saved === 'dark' ? saved : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

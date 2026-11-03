@@ -12,9 +12,8 @@ function Notice({ tone, children, action }: { tone: 'warn' | 'info'; children: R
       role={warn ? 'alert' : 'note'}
       className="flex items-start gap-3 rounded-2xl p-3 text-xs text-pretty"
       style={{
-        background: warn ? '#fff1f3' : '#ecfaff',
-        border: `1px solid ${warn ? '#fecdd6' : '#a5e8f7'}`,
-        boxShadow: '0 8px 24px rgba(2,8,23,0.3)',
+        background: warn ? 'color-mix(in srgb, var(--danger) 10%, transparent)' : 'var(--accent-soft)',
+        border: `1px solid ${warn ? 'color-mix(in srgb, var(--danger) 30%, transparent)' : 'var(--line)'}`,
         color: 'var(--ink)',
       }}
     >
@@ -35,7 +34,7 @@ export function NetworkNotice({ network, data }: { network: VaultNetwork; data: 
         <Notice
           tone="warn"
           action={
-            <button type="button" onClick={guard.switchToTarget} disabled={guard.isSwitching} className="min-h-9 shrink-0 rounded-full px-3 text-xs font-semibold text-white" style={{ background: 'var(--accent)' }}>
+            <button type="button" onClick={guard.switchToTarget} disabled={guard.isSwitching} className="min-h-9 shrink-0 rounded-full px-3 text-xs font-semibold" style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}>
               {guard.isSwitching ? 'Switching…' : 'Switch'}
             </button>
           }

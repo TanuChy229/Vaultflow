@@ -36,7 +36,7 @@ export function AmountField({ value, onChange, balance, decimals, balanceLabel, 
         value={value}
         onChange={(e) => handle(e.target.value)}
         placeholder="0.00"
-        className="display w-full bg-transparent text-4xl font-bold tabular-nums outline-none placeholder:text-slate-300 disabled:opacity-50"
+        className="display w-full bg-transparent text-4xl font-bold tabular-nums outline-none placeholder:text-[color:var(--subtle)] disabled:opacity-50"
         style={{ color: 'var(--ink)' }}
       />
       <div className="mt-2 flex items-center justify-between">

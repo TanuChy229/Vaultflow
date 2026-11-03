@@ -84,3 +84,20 @@ bun run contracts:test   # forge tests
 - `src/lib/share.ts` ships `getShareBase`, `buildShareLink` and `installShareSync`; import them, never rewrite them. Keep the `installShareSync()` call in `src/main.tsx`.
 - Payment links use the query names `to` and `amount` (public data only). Never put a secret in a URL path or query.
 - Build every link a user copies with `buildShareLink()`.
+
+## Arc Mainnet vault (deployed by the owner via Remix)
+- VaultFlow vault: 0xD60d8f0f451966276063Cb9a2B23c07BF6A8b59A (chain 5042), deploy tx 0xfafbe74d068c9ade6de3d5db5887408feb10a285e5de89029f39f919c0a0d319, block 29342009.
+- Owner 0x881A83963Fb1987759B338048FE221E2db896584, caps 10,000 USDC total / 1,000 USDC per user, USDC 0x3600...0000.
+- Compiled with solc 0.8.34, optimizer off (Remix). Executable code equals contracts/VaultFlow.sol (accepted in src/vaultflow/known-builds.ts). Tests ran on the 0.8.28 optimized build.
+- Not independently audited. VITE_VAULTFLOW_MAINNET_ENABLED=true (set at the owner's explicit request on 2026-11-03; contract still unaudited).
+- Mainnet explorer source verification could not be checked automatically (Cloudflare); confirm on the explorer page.
+- VaultFlowPay (payment contract) is only deployed on Arc Testnet: 0xed9b484ffacbaedcdce549f93e1deec0658f9424.
+
+## Morpho external vault
+- UI: src/components/MorphoSection.tsx (card) and MorphoPanel.tsx (deposit/withdraw sheet); logic in src/morpho/. Uses @morpho-org/morpho-sdk.
+- Mainnet only (Morpho API does not index Arc testnet). Vault list from api.morpho.org; user must pick a vault, no default.
+- Exact-amount approvals replace the SDK's unlimited ones. Fork test: scripts/test-morpho-fork.ts (with morpho-fork-prep.ts, mock USDC inside the fork only).
+
+## Theme
+- Tokens live in src/index.css under :root[data-theme='dark'|'light']; useTheme (src/hooks/useTheme.tsx) owns the choice (localStorage `vaultflow:theme`, default follows the system). Never hardcode white/dark colors in components; use var(--surface|--line|--ink|--muted|--accent...).
+- ConnectKit and Sonner follow the theme through ThemedProviders.

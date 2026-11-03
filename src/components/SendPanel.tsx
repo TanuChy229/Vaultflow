@@ -22,6 +22,8 @@ interface Props {
   initialAmount?: string
 }
 
+const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`
+
 function parseOrUndefined(chainId: number, value: string): bigint | undefined {
   if (!value || value === '.') return undefined
   try {
@@ -57,7 +59,7 @@ export function SendPanel({ network, data, initialTo = '', initialAmount = '' }:
   else if (getAddress(to) === usdc || (vault && getAddress(to) === vault)) blocked = 'Use Deposit for the vault contract'
   else if (raw === undefined || raw === 0n) blocked = 'Enter an amount'
   else if (balance !== undefined && raw > balance) blocked = 'Insufficient balance'
-  else if (source === 'vault' && !vaultSendOn) blocked = 'Vault sends unavailable'
+  else if (source === 'vault' && !vaultSendOn) blocked = vault ? 'Vault payments are off' : 'Vault not live'
   else if (source === 'vault' && memoBytes > MAX_MEMO_BYTES) blocked = 'Note too long'
 
   const submit = () => {
@@ -103,10 +105,10 @@ export function SendPanel({ network, data, initialTo = '', initialAmount = '' }:
             role="radio"
             aria-checked={source === s}
             onClick={() => setSource(s)}
-            className={cn('min-h-10 rounded-xl text-xs font-semibold transition-colors', source === s ? 'text-white' : 'text-slate-600')}
-            style={source === s ? { background: 'var(--accent)' } : undefined}
+            className={cn('min-h-10 rounded-xl text-xs font-semibold transition-colors', source === s ? 'text-[color:var(--ink)]' : 'text-[color:var(--muted)]')}
+            style={source === s ? { background: 'var(--accent)', color: 'var(--accent-ink)' } : undefined}
           >
-            {s === 'wallet' ? 'From wallet' : 'From vault'}
+            {s === 'wallet' ? 'USDC from wallet' : 'Via my contract'}
           </button>
         ))}
       </div>
@@ -122,7 +124,7 @@ export function SendPanel({ network, data, initialTo = '', initialAmount = '' }:
           placeholder="0x…"
           spellCheck={false}
           autoComplete="off"
-          className="mono mt-1 w-full bg-transparent text-base outline-none placeholder:text-slate-300 sm:text-sm"
+          className="mono mt-1 w-full bg-transparent text-base outline-none placeholder:text-[color:var(--subtle)] sm:text-sm"
         />
       </div>
 
@@ -146,7 +148,7 @@ export function SendPanel({ network, data, initialTo = '', initialAmount = '' }:
             value={memo}
             onChange={(e) => setMemo(e.target.value)}
             placeholder="What is this for?"
-            className="mt-1 w-full bg-transparent text-base outline-none placeholder:text-slate-300 sm:text-sm"
+            className="mt-1 w-full bg-transparent text-base outline-none placeholder:text-[color:var(--subtle)] sm:text-sm"
           />
           <p className="mt-1 text-right text-[11px] tabular-nums" style={{ color: memoBytes > MAX_MEMO_BYTES ? 'var(--danger)' : 'var(--subtle)' }}>
             {memoBytes}/{MAX_MEMO_BYTES}
@@ -156,8 +158,10 @@ export function SendPanel({ network, data, initialTo = '', initialAmount = '' }:
 
       <p className="text-xs text-pretty" style={{ color: 'var(--muted)' }}>
         {source === 'wallet'
-          ? 'A direct USDC transfer from your wallet. Transfers are final and cannot be reversed.'
-          : 'Moves your vault balance to another address inside VaultFlow. The recipient can withdraw it to their wallet.'}
+          ? `A direct transfer of USDC (token contract ${short(usdc)}). It does not use your VaultFlow contract. Transfers are final and cannot be reversed.`
+          : vault
+            ? `Pays through your VaultFlow contract ${short(vault)}: the amount moves from your vault balance to the recipient's vault balance, and they withdraw it to their wallet. You need a vault deposit first.${vaultSendOn ? '' : ` Unavailable now: ${data.paused ? 'the vault is paused.' : (network.depositsOffReason ?? 'deposits are off.')}`}`
+            : `Your VaultFlow contract is not live on this network: ${network.depositsOffReason ?? 'not configured.'}`}
       </p>
 
       <FeeEstimate

@@ -4,7 +4,7 @@ import { usePublicClient } from 'wagmi'
 import { getAddress, isAddress, type Address, type Chain, type PublicClient } from 'viem'
 import { arc, arcTestnet } from 'viem/chains'
 import { getUsdc, requireChain } from '@/onchain-facts'
-import { checkVault } from './verify'
+import { checkPay, checkVault } from './verify'
 
 export type VaultStatus = 'not-configured' | 'checking' | 'verified' | 'failed'
 
@@ -31,6 +31,13 @@ export interface VaultNetwork {
   depositsEnabled: boolean
   /** Why the vault or deposits are off, shown to the user. */
   depositsOffReason?: string
+  /** VaultFlowPay address from the environment, before any onchain proof. */
+  configuredPay?: Address
+  /** Set ONLY after the payment contract passed the onchain check. Pay-with-receipt uses this. */
+  pay?: Address
+  payStatus: VaultStatus
+  /** Why paying through the contract is off, shown to the user. */
+  payOffReason?: string
 }
 
 const env = import.meta.env as Record<string, string | undefined>
@@ -52,6 +59,7 @@ function base(chain: Chain, isMainnet: boolean): VaultNetwork {
   const usdc = getUsdc(chain.id)
   if (!usdc) throw new Error(`USDC is not registered for chain ${chain.id}`)
   const configuredVault = readAddress(`VITE_VAULTFLOW_ADDRESS_${chain.id}`)
+  const configuredPay = readAddress(`VITE_VAULTFLOWPAY_ADDRESS_${chain.id}`)
   return {
     chain,
     chainId: chain.id,
@@ -65,6 +73,9 @@ function base(chain: Chain, isMainnet: boolean): VaultNetwork {
     vaultStatus: configuredVault ? 'checking' : 'not-configured',
     deployBlock: readBlock(`VITE_VAULTFLOW_DEPLOY_BLOCK_${chain.id}`),
     depositsEnabled: false,
+    configuredPay,
+    pay: undefined,
+    payStatus: configuredPay ? 'checking' : 'not-configured',
   }
 }
 
@@ -89,8 +100,41 @@ function initialChainId(): number {
   return arc.id
 }
 
+/** Proves the configured payment contract is the real VaultFlowPay on this network before it is used. */
+function usePayStatus(net: VaultNetwork): Pick<VaultNetwork, 'pay' | 'payStatus' | 'payOffReason'> {
+  const client = usePublicClient({ chainId: net.chainId }) as PublicClient | undefined
+  const configured = net.configuredPay
+  const { data, isError } = useQuery({
+    queryKey: ['pay-check', net.chainId, configured],
+    enabled: Boolean(configured && client),
+    retry: false,
+    refetchInterval: (query) => (query.state.data?.ok ? 60_000 : 15_000),
+    queryFn: async () => {
+      if (!client || !configured) throw new Error('No client')
+      const result = await checkPay(client, configured, net.chainId, net.usdc)
+      if (!result.ok && result.transient) throw new Error(result.reason)
+      return result
+    },
+  })
+  return useMemo(() => {
+    if (!configured) {
+      return {
+        pay: undefined,
+        payStatus: 'not-configured' as const,
+        payOffReason: net.isMainnet ? 'The VaultFlowPay payment contract has not been deployed to Arc mainnet yet.' : 'No VaultFlowPay contract is configured for this network.',
+      }
+    }
+    if (!data) {
+      return { pay: undefined, payStatus: 'checking' as const, payOffReason: isError ? 'Could not reach the network to verify the contract. Retrying.' : 'Verifying the payment contract onchain…' }
+    }
+    if (!data.ok) return { pay: undefined, payStatus: 'failed' as const, payOffReason: data.reason }
+    return { pay: configured, payStatus: 'verified' as const, payOffReason: undefined }
+  }, [net.isMainnet, configured, data, isError])
+}
+
 /** Proves the configured contract is the real VaultFlow on this network before it is treated as live. */
 function useResolvedNetwork(net: VaultNetwork): VaultNetwork {
+  const payState = usePayStatus(net)
   const client = usePublicClient({ chainId: net.chainId }) as PublicClient | undefined
   const configured = net.configuredVault
   const { data, isError } = useQuery({
@@ -107,7 +151,7 @@ function useResolvedNetwork(net: VaultNetwork): VaultNetwork {
     },
   })
 
-  return useMemo<VaultNetwork>(() => {
+  const vaultState = useMemo<VaultNetwork>(() => {
     if (!configured) {
       return {
         ...net,
@@ -134,6 +178,7 @@ function useResolvedNetwork(net: VaultNetwork): VaultNetwork {
       depositsOffReason: flagBlocksDeposits ? 'Mainnet deposits stay off until the contract is independently security-reviewed and you enable them.' : undefined,
     }
   }, [net, configured, data, isError])
+  return useMemo(() => ({ ...vaultState, ...payState }), [vaultState, payState])
 }
 
 export function NetworkProvider({ children }: { children: ReactNode }) {

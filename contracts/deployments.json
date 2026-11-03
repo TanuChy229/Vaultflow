@@ -2,7 +2,11 @@
   "contract": "VaultFlow",
   "abi": "contracts/abi/VaultFlow.abi.json",
   "source": "contracts/VaultFlow.sol",
-  "compiler": { "solc": "0.8.28", "evmVersion": "cancun", "optimizerRuns": 200 },
+  "compiler": {
+    "solc": "0.8.28",
+    "evmVersion": "cancun",
+    "optimizerRuns": 200
+  },
   "deployments": {
     "arc-testnet": {
       "chainId": 5042002,
@@ -19,6 +23,13 @@
       "sourceVerified": true,
       "bytecodeCheck": "Onchain runtime code equals the compiled artifact except the 7 bytes of the USDC immutable"
     },
-    "arc-mainnet": null
+    "arc-mainnet": {
+      "chainId": 5042,
+      "address": "0xD60d8f0f451966276063Cb9a2B23c07BF6A8b59A",
+      "deployTxHash": "0xfafbe74d068c9ade6de3d5db5887408feb10a285e5de89029f39f919c0a0d319",
+      "deployBlock": 29342009,
+      "explorer": "https://explorer.arc.io/address/0xD60d8f0f451966276063Cb9a2B23c07BF6A8b59A",
+      "bytecodeVerifiedByScript": true
+    }
   }
 }
