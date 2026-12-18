@@ -6,6 +6,7 @@ import { BottomNav } from '@/components/BottomNav'
 import { Header } from '@/components/Header'
 import { ReceivePanel } from '@/components/ReceivePanel'
 import { SendSheet } from '@/components/SendSheet'
+import { SwapPanel } from '@/circle/SwapPanel'
 import { SideNav } from '@/components/SideNav'
 import { VaultPanel } from '@/components/VaultPanel'
 import { VIEW_TITLES, type View } from '@/components/navItems'
@@ -75,6 +76,7 @@ function Dashboard() {
       <ActionSheet tab={openSheet} onClose={() => setSheet(null)}>
         {openSheet === 'send' && <SendSheet network={network} data={data} initialTo={prefill.to} initialAmount={prefill.amount} />}
         {openSheet === 'receive' && <ReceivePanel network={network} />}
+        {openSheet === 'swap' && <SwapPanel network={network} />}
         {openSheet === 'deposit' && <VaultPanel mode="deposit" network={network} data={data} />}
         {openSheet === 'withdraw' && <VaultPanel mode="withdraw" network={network} data={data} />}
       </ActionSheet>

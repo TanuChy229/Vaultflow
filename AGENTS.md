@@ -109,3 +109,9 @@ bun run contracts:test   # forge tests
 - Treasury total = wallet USDC + VaultFlow vault + selected Morpho position. Gateway balance is shown separately.
 - CCTP and Gateway need no API key. Circle Wallets needs CIRCLE_API_KEY and CIRCLE_ENTITY_SECRET on the server only (none are set yet).
 - vite.config.ts proxies /api to the local server (127.0.0.1:3001).
+
+## Dashboard redesign (reference layout)
+- Overview order: header (logo, Built on Arc badge, theme, notification bell, wallet), gradient balance card with glowing logo, Send | Receive | Swap | Bridge row, Recent Activity, one Circle shortcut row (USDC, Wallets, CCTP V2, Gateway, Paymaster, Contracts, More).
+- Mobile bottom nav is fixed with five items: Overview, Vault, Cross-chain, Morpho, Settings. The sidebar (lg+) lists all eight. Send & Receive, Circle Ecosystem and Transactions open from shortcuts and View All.
+- Swap (src/circle/SwapPanel.tsx) uses Circle App Kit keyless swaps for USDC and EURC on Arc. Deposit and Withdraw live on the Vault page.
+- The notification bell lists this session's real submitted transactions (src/hooks/sessionTxs.ts).

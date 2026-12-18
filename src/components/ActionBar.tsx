@@ -1,13 +1,16 @@
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDownToLine, ArrowUpFromLine, Download, Lock, Send, type LucideIcon } from 'lucide-react'
+import { Download, Lock, Repeat2, Send, Waypoints, type LucideIcon } from 'lucide-react'
 import type { VaultData } from '@/hooks/useVaultData'
 import type { VaultNetwork } from '@/vaultflow/network'
 
-export type Tab = 'send' | 'receive' | 'deposit' | 'withdraw'
+export type Tab = 'send' | 'receive' | 'deposit' | 'withdraw' | 'swap'
+
+/** The four quick actions. Bridge opens the Cross-chain page instead of a sheet. */
+export type BarAction = 'send' | 'receive' | 'swap' | 'bridge'
 
 interface Action {
-  id: Tab
+  id: BarAction
   label: string
   icon: LucideIcon
   /** Direction the icon nudges on tap, hinting where the money goes. */
@@ -19,8 +22,8 @@ interface Action {
 const ACTIONS: Action[] = [
   { id: 'send', label: 'Send', icon: Send, nudge: { x: 4, y: -4 }, color: '#5b9bff' },
   { id: 'receive', label: 'Receive', icon: Download, nudge: { x: 0, y: 4 }, color: '#22d3ee' },
-  { id: 'deposit', label: 'Deposit', icon: ArrowDownToLine, nudge: { x: 0, y: 4 }, color: '#a78bfa' },
-  { id: 'withdraw', label: 'Withdraw', icon: ArrowUpFromLine, nudge: { x: 0, y: -4 }, color: '#fb923c' },
+  { id: 'swap', label: 'Swap', icon: Repeat2, nudge: { x: 4, y: 0 }, color: '#a78bfa' },
+  { id: 'bridge', label: 'Bridge', icon: Waypoints, nudge: { x: 4, y: -3 }, color: '#e879f9' },
 ]
 
 export type Locks = Record<'deposit' | 'withdraw', string | undefined>
@@ -47,8 +50,7 @@ export function actionLocks(network: VaultNetwork, data: VaultData, connected: b
 }
 
 interface Props {
-  onOpen: (tab: Tab) => void
-  locks: Locks
+  onOpen: (action: BarAction) => void
   connected: boolean
 }
 
@@ -63,7 +65,7 @@ interface ButtonProps {
   index: number
   lock?: string
   needsWallet: boolean
-  onOpen: (tab: Tab) => void
+  onOpen: (action: BarAction) => void
 }
 
 /** One action. Every tap plays a ripple ring and a directional icon nudge, then opens its sheet. */
@@ -164,27 +166,15 @@ function ActionButton({ action: a, index, lock, needsWallet, onOpen }: ButtonPro
 }
 
 /**
- * Four compact, identical action tiles in one row: dark navy with a soft neon accent each (blue, cyan, violet,
- * orange). Locked actions are genuinely disabled, show a lock, and the reason is printed underneath.
+ * Four compact, identical action tiles in one row: Send, Receive, Swap, Bridge. Dark navy with a soft neon accent each.
+ * Deposit and Withdraw live on the Vault page.
  */
-export function ActionBar({ onOpen, locks, connected }: Props) {
-  const firstReason = locks.deposit ?? locks.withdraw
-
+export function ActionBar({ onOpen, connected }: Props) {
   return (
-    <div>
-      <div className="grid grid-cols-4 gap-2 sm:gap-3" role="group" aria-label="Actions">
-        {ACTIONS.map((a, i) => {
-          const lock = a.id === 'deposit' ? locks.deposit : a.id === 'withdraw' ? locks.withdraw : undefined
-          const needsWallet = !connected && !lock && (a.id === 'send' || a.id === 'receive')
-          return <ActionButton key={a.id} action={a} index={i} lock={lock} needsWallet={needsWallet} onOpen={onOpen} />
-        })}
-      </div>
-      {firstReason && (
-        <p className="mt-3 flex items-start gap-2 rounded-xl px-3 py-2.5 text-xs text-pretty" style={{ background: 'var(--surface)', border: '1px solid var(--line)', color: 'var(--muted)' }} role="status">
-          <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-          <span>{firstReason} Send and Receive still work.</span>
-        </p>
-      )}
+    <div className="grid grid-cols-4 gap-2 sm:gap-3" role="group" aria-label="Quick actions">
+      {ACTIONS.map((a, i) => (
+        <ActionButton key={a.id} action={a} index={i} lock={undefined} needsWallet={!connected && a.id !== 'bridge'} onOpen={onOpen} />
+      ))}
     </div>
   )
 }

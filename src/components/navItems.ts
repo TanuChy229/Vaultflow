@@ -20,6 +20,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'settings', label: 'Settings', icon: Settings },
 ]
 
-export const MOBILE_PRIMARY: readonly View[] = ['overview', 'sendreceive', 'vault', 'crosschain']
+export const MOBILE_PRIMARY: readonly View[] = ['overview', 'vault', 'crosschain', 'morpho', 'settings']
 
 export const VIEW_TITLES: Record<View, string> = Object.fromEntries(NAV_ITEMS.map((i) => [i.id, i.label])) as Record<View, string>

@@ -10,6 +10,7 @@ const TITLES: Record<SheetKey, { title: string }> = {
   receive: { title: 'Receive USDC' },
   deposit: { title: 'Deposit to vault' },
   withdraw: { title: 'Withdraw from vault' },
+  swap: { title: 'Swap' },
   'morpho-deposit': { title: 'Deposit to Morpho vault' },
   'morpho-withdraw': { title: 'Withdraw from Morpho vault' },
 }

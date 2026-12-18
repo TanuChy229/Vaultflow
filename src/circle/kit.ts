@@ -10,7 +10,7 @@ export function getKit(): AppKit {
 }
 
 export type CircleChain = ReturnType<AppKit['getSupportedChains']>[number]
-type EvmChain = Extract<CircleChain, { type: 'evm' }>
+export type EvmChain = Extract<CircleChain, { type: 'evm' }>
 
 /** EVM chains Circle supports for CCTP on the given network type. Chain data comes from the SDK registry, never hardcoded. */
 export function cctpEvmChains(testnet: boolean): EvmChain[] {

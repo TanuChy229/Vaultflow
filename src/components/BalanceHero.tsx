@@ -1,13 +1,52 @@
 import { ConnectKitButton } from 'connectkit'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { TokenUSDC } from '@web3icons/react'
 import { AlertCircle, RefreshCw, Wallet } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { ReadState } from '@/hooks/useWalletBalances'
 import type { VaultData } from '@/hooks/useVaultData'
 import { useWalletGuard } from '@/hooks/useWalletGuard'
 import { fmtExact, shortAddress } from '@/vaultflow/format'
+import { CopyAddress } from './CopyAddress'
+import { LogoMark } from './Logo'
 import type { VaultNetwork } from '@/vaultflow/network'
+
+/** The balance card is a fixed gradient in both themes, so text tokens inside it are local overrides. */
+const HERO_VARS = {
+  '--ink': '#ffffff',
+  '--ink-2': 'rgba(255,255,255,0.9)',
+  '--muted': 'rgba(255,255,255,0.76)',
+  '--subtle': 'rgba(255,255,255,0.62)',
+  '--line': 'rgba(255,255,255,0.2)',
+  '--surface': 'rgba(255,255,255,0.1)',
+  '--surface-2': 'rgba(255,255,255,0.15)',
+  '--surface-3': 'rgba(255,255,255,0.22)',
+  '--skeleton': 'rgba(255,255,255,0.24)',
+  '--accent': '#ffffff',
+  '--accent-ink': '#1b2bb5',
+  '--success': '#86efac',
+  '--danger': '#fecdd3',
+  '--warn': '#fde68a',
+  '--accent-hover': '#d6e4ff',
+} as CSSProperties
+
+/** The VaultFlow mark with a slow breathing glow. Static when motion is reduced. */
+function GlowingMark() {
+  const reduce = useReducedMotion()
+  return (
+    <span className="relative flex size-11 items-center justify-center" aria-hidden>
+      <motion.span
+        className="absolute inset-[-10px] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(103,232,249,0.75) 0%, rgba(139,92,246,0.35) 45%, transparent 72%)' }}
+        animate={reduce ? undefined : { opacity: [0.45, 1, 0.45], scale: [0.9, 1.2, 0.9] }}
+        transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <motion.span className="relative" animate={reduce ? undefined : { y: [0, -2, 0] }} transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}>
+        <LogoMark size={40} />
+      </motion.span>
+    </span>
+  )
+}
 
 const onDark = {
   label: 'var(--muted)',
@@ -53,12 +92,17 @@ export function BalanceHero({ network, data, extra }: { network: VaultNetwork; d
     ? { text: 'Wallet disconnected', color: 'var(--warn)' }
     : guard.wrongChain
       ? { text: 'Wrong network', color: 'var(--danger)' }
-      : { text: `Connected${guard.address ? ` · ${shortAddress(guard.address)}` : ''} · ${network.name}`, color: 'var(--success)' }
+      : { text: `Connected · ${network.name}`, color: 'var(--success)' }
 
   return (
     <section
       className="relative overflow-hidden rounded-[28px] p-5 text-[color:var(--ink)]"
-      style={{ background: 'linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%)', border: '1px solid var(--line)', boxShadow: 'var(--card-shadow)' }}
+      style={{
+        ...HERO_VARS,
+        background: 'radial-gradient(120% 90% at 100% 0%, rgba(34,211,238,0.38) 0%, transparent 55%), linear-gradient(135deg, #2347e8 0%, #4b3fe0 48%, #7a45ea 100%)',
+        border: '1px solid rgba(255,255,255,0.28)',
+        boxShadow: '0 18px 44px rgba(63,70,230,0.38), 0 0 0 1px rgba(103,232,249,0.14), inset 0 1px 0 rgba(255,255,255,0.22)',
+      }}
       aria-label="USDC balance"
     >
       <div className="relative">
@@ -77,6 +121,8 @@ export function BalanceHero({ network, data, extra }: { network: VaultNetwork; d
               </p>
             </div>
           </div>
+          <div className="flex shrink-0 items-center gap-3">
+          <GlowingMark />
           {ready && (
             <button
               type="button"
@@ -90,6 +136,7 @@ export function BalanceHero({ network, data, extra }: { network: VaultNetwork; d
               <RefreshCw className={`size-4 ${data.fetching ? 'animate-spin' : ''}`} />
             </button>
           )}
+          </div>
         </div>
 
         {guard.isConnected ? (
@@ -119,11 +166,20 @@ export function BalanceHero({ network, data, extra }: { network: VaultNetwork; d
             <p className="mt-1 text-xs text-pretty" style={{ color: onDark.hint }}>Your wallet is disconnected, so no balances are shown. Nothing here is simulated.</p>
             <ConnectKitButton.Custom>
               {({ show, isConnecting }) => (
-                <button type="button" onClick={show} disabled={isConnecting} className="mt-4 flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold transition-all hover:brightness-110 active:scale-[0.97]" style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}>
+                <button type="button" onClick={show} disabled={isConnecting} className="mt-4 flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold transition-all hover:brightness-110 active:scale-[0.97]" style={{ background: '#ffffff', color: '#1b2bb5', boxShadow: '0 8px 22px rgba(0,0,0,0.25)' }}>
                   <Wallet className="size-4" aria-hidden /> {isConnecting ? 'Connecting…' : 'Connect wallet'}
                 </button>
               )}
             </ConnectKitButton.Custom>
+          </div>
+        )}
+
+        {guard.isConnected && guard.address && (
+          <div className="mt-2 flex items-center gap-1">
+            <span className="mono text-xs" style={{ color: onDark.label }} title={guard.address}>
+              {shortAddress(guard.address)}
+            </span>
+            <CopyAddress address={guard.address} className="!size-8" />
           </div>
         )}
 

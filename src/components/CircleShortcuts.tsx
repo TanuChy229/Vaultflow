@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowLeftRight, CircleDollarSign, FileCode2, Fuel, Layers, TerminalSquare, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, CircleDollarSign, FileCode2, Fuel, LayoutGrid, Layers, Wallet, type LucideIcon } from 'lucide-react'
 import type { View } from '@/components/navItems'
 
 interface Shortcut {
@@ -8,7 +8,7 @@ interface Shortcut {
   icon: LucideIcon
   /** Subtle Circle-family accent (blue, cyan, purple, teal). */
   color: string
-  /** Where it goes inside the app. Console is the one external link. */
+  /** Where it goes inside the app. 'More' opens the full Circle Ecosystem page (wallets, contracts, console and docs). */
   view?: View
   target?: string
   href?: string
@@ -21,7 +21,7 @@ const SHORTCUTS: readonly Shortcut[] = [
   { id: 'gateway', label: 'Gateway', icon: Layers, color: '#14b8a6', view: 'crosschain', target: 'gateway' },
   { id: 'paymaster', label: 'Paymaster', icon: Fuel, color: '#6366f1', view: 'circle', target: 'paymaster' },
   { id: 'contracts', label: 'Contracts', icon: FileCode2, color: '#a78bfa', view: 'circle', target: 'contracts' },
-  { id: 'console', label: 'Console', icon: TerminalSquare, color: '#38bdf8', href: 'https://console.circle.com' },
+  { id: 'more', label: 'More', icon: LayoutGrid, color: '#38bdf8', view: 'circle' },
 ]
 
 interface Props {
@@ -35,7 +35,7 @@ export function CircleShortcuts({ onGo }: Props) {
   return (
     <section aria-labelledby="circle-shortcuts-title">
       <h2 id="circle-shortcuts-title" className="mb-1 px-1 text-[11px] font-medium uppercase tracking-[0.14em]" style={{ color: 'var(--subtle)' }}>
-        Circle
+        Circle ecosystem
       </h2>
       <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0" style={{ scrollPaddingInline: '1rem' }}>
         {SHORTCUTS.map((s, i) => {
