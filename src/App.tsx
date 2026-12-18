@@ -81,7 +81,7 @@ function Dashboard() {
         {openSheet === 'withdraw' && <VaultPanel mode="withdraw" network={network} data={data} />}
       </ActionSheet>
 
-      <BottomNav value={view} onChange={(v) => go(v)} />
+      <BottomNav view={view} target={nav.target} onGo={go} />
     </div>
   )
 }

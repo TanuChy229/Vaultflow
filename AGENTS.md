@@ -115,3 +115,4 @@ bun run contracts:test   # forge tests
 - Mobile bottom nav is fixed with five items: Overview, Vault, Cross-chain, Morpho, Settings. The sidebar (lg+) lists all eight. Send & Receive, Circle Ecosystem and Transactions open from shortcuts and View All.
 - Swap (src/circle/SwapPanel.tsx) uses Circle App Kit keyless swaps for USDC and EURC on Arc. Deposit and Withdraw live on the Vault page.
 - The notification bell lists this session's real submitted transactions (src/hooks/sessionTxs.ts).
+- Update: the mobile bottom nav (src/components/BottomNav.tsx) is now ONE scrollable row of ten items (Overview, Vault, Cross-chain, Morpho, Wallets, CCTP V2, Gateway, Paymaster, Contracts, Settings), each with its own color and CSS animation (keyframes in index.css). Wallets, Paymaster and Contracts open panels on the Circle page; CCTP V2 and Gateway open the matching Cross-chain tab.

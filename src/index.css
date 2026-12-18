@@ -125,3 +125,34 @@ a {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Bottom navigation: one small animation per item. All stop under prefers-reduced-motion. */
+@keyframes nav-pulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.55; }
+  60% { transform: scale(1.45); opacity: 0; }
+}
+@keyframes nav-glow {
+  0%, 100% { filter: drop-shadow(0 0 1.5px var(--nc)); }
+  50% { filter: drop-shadow(0 0 7px var(--nc)); }
+}
+@keyframes nav-spin { to { transform: rotate(360deg); } }
+@keyframes nav-spin-y { to { transform: rotateY(360deg); } }
+@keyframes nav-float {
+  0%, 100% { transform: translateY(1.5px); }
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes nav-arrows {
+  0%, 100% { transform: translateX(-2.5px); }
+  50% { transform: translateX(2.5px); }
+}
+@keyframes nav-energy {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.16); filter: brightness(1.5) drop-shadow(0 0 6px var(--nc)); }
+}
+@keyframes nav-layer {
+  0% { transform: scale(0.8); opacity: 0.65; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-fx { animation: none !important; }
+}
