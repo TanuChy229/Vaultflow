@@ -30,7 +30,16 @@ function Reading({ state, decimals }: { state: ReadState; decimals: number }): R
   return <span className="inline-block h-5 w-16 animate-pulse rounded bg-[var(--skeleton)]" aria-label="Loading" />
 }
 
-export function BalanceHero({ network, data }: { network: VaultNetwork; data: VaultData }) {
+export interface TreasuryExtra {
+  /** Where the extra USDC sits, e.g. the Morpho vault name. */
+  label: string
+  value?: bigint
+  /** Still loading or failed: the total is withheld rather than shown partial. */
+  pending: boolean
+  error?: string
+}
+
+export function BalanceHero({ network, data, extra }: { network: VaultNetwork; data: VaultData; extra?: TreasuryExtra }) {
   const guard = useWalletGuard(network)
   const d = network.usdcDecimals
   const { wallet } = data
@@ -38,8 +47,8 @@ export function BalanceHero({ network, data }: { network: VaultNetwork; data: Va
 
   // Headline = USDC token balance + vault ledger. The native view is the same funds, so it is never added.
   const vaultOk = !network.vault || data.vaultBalance !== undefined
-  const total = wallet.erc20.value !== undefined && vaultOk ? wallet.erc20.value + (data.vaultBalance ?? 0n) : undefined
-  const firstError = wallet.erc20.error ?? (network.vault ? data.vaultError : undefined)
+  const total = wallet.erc20.value !== undefined && vaultOk && !extra?.pending ? wallet.erc20.value + (data.vaultBalance ?? 0n) + (extra?.value ?? 0n) : undefined
+  const firstError = wallet.erc20.error ?? (network.vault ? data.vaultError : undefined) ?? extra?.error
   const status = !guard.isConnected
     ? { text: 'Wallet disconnected', color: 'var(--warn)' }
     : guard.wrongChain
@@ -60,7 +69,7 @@ export function BalanceHero({ network, data }: { network: VaultNetwork; data: Va
             </span>
             <div>
               <p className="text-[11px] font-medium uppercase tracking-[0.12em]" style={{ color: onDark.label }}>
-                Total USDC
+                Total USDC treasury
               </p>
               <p className="mt-0.5 flex items-center gap-1.5 text-[11px] font-medium" style={{ color: status.color }}>
                 <span className="size-1.5 rounded-full" style={{ background: status.color }} aria-hidden />
@@ -156,6 +165,18 @@ export function BalanceHero({ network, data }: { network: VaultNetwork; data: Va
                 </p>
               </div>
             </div>
+
+            {extra && (
+              <div className="mt-2.5 flex items-center justify-between gap-3 rounded-2xl p-3" style={onDark.tile}>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold" style={{ color: onDark.label }}>Morpho vault position</p>
+                  <p className="truncate text-[10px]" style={{ color: onDark.hint }}>{extra.label}</p>
+                </div>
+                <p className="shrink-0 text-lg font-semibold tabular-nums">
+                  {extra.value !== undefined ? fmtExact(extra.value, d) : extra.error ? <span className="text-xs" style={{ color: onDark.error }}>Unavailable</span> : <span className="inline-block h-5 w-16 animate-pulse rounded bg-[var(--skeleton)]" aria-label="Loading" />}
+                </p>
+              </div>
+            )}
 
             <details className="mt-3 text-[11px]" style={{ color: onDark.label }}>
               <summary className="min-h-8 cursor-pointer select-none py-1.5 font-semibold">How your wallet balance is read</summary>

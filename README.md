@@ -63,3 +63,17 @@ On Arc Mainnet the Home screen offers **Earn with Morpho**: pick a listed USDC v
 ## Theme
 
 VaultFlow ships a dark and a light theme. Use the sun/moon button in the top bar or Settings > Appearance (System, Light, Dark). The choice is stored in your browser. All colors are CSS variables in `src/index.css`.
+
+## Circle ecosystem
+
+The app is organized into eight sections: Overview, Send & Receive, Vault, Cross-chain, Circle Ecosystem, Morpho, Transactions and Settings.
+
+- **Cross-chain:** USDC transfers over Circle CCTP V2 and a Circle Gateway unified balance, both signed by your own wallet through Circle's App Kit. No API key is needed.
+- **Circle Ecosystem:** live status of each Circle product, Circle contract addresses checked onchain, Paymaster information, Circle Payments Network information (access by approval) and developer links.
+- **Circle Wallets:** optional. Managing Circle developer-controlled wallets needs a small local server so credentials never reach the browser. Run `bun run server` alongside `bun run dev`. Without credentials the panel says so and nothing is simulated.
+
+### Environment variables (server only, never `VITE_`)
+
+- `CIRCLE_API_KEY`: Circle API key for the Circle Wallets panel. Optional.
+- `CIRCLE_ENTITY_SECRET`: registered entity secret for developer-controlled wallets. Optional.
+- `SERVER_PORT`: port for the local Circle Wallets API. Optional, defaults to 3001.

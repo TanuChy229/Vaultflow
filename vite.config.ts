@@ -37,5 +37,9 @@ export default defineConfig({
   server: {
     allowedHosts: true,
     cors: true,
+    // Circle Wallets API (server/index.ts) keeps the Circle credentials out of the browser.
+    proxy: {
+      '/api': { target: 'http://127.0.0.1:3001', changeOrigin: true, rewrite: (path) => path.replace(/^\/api/, '') },
+    },
   },
 })

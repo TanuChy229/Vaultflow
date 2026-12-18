@@ -101,3 +101,10 @@ bun run contracts:test   # forge tests
 ## Theme
 - Tokens live in src/index.css under :root[data-theme='dark'|'light']; useTheme (src/hooks/useTheme.tsx) owns the choice (localStorage `vaultflow:theme`, default follows the system). Never hardcode white/dark colors in components; use var(--surface|--line|--ink|--muted|--accent...).
 - ConnectKit and Sonner follow the theme through ThemedProviders.
+
+## Circle ecosystem upgrade
+- Navigation: 8 sections (src/components/navItems.ts); BottomNav (mobile, More menu) and SideNav (lg+). Pages live in src/pages.
+- src/circle/: kit.ts (App Kit singleton, chain registry, wallet adapter helpers), CctpTransfer.tsx (CCTP V2 bridge), UnifiedBalance.tsx (Gateway), WalletsPanel.tsx + server/index.ts (Circle developer-controlled wallets; server holds credentials), CircleInfo.tsx (contracts, paymaster, CPN, console), EcosystemOverview.tsx.
+- Treasury total = wallet USDC + VaultFlow vault + selected Morpho position. Gateway balance is shown separately.
+- CCTP and Gateway need no API key. Circle Wallets needs CIRCLE_API_KEY and CIRCLE_ENTITY_SECRET on the server only (none are set yet).
+- vite.config.ts proxies /api to the local server (127.0.0.1:3001).
