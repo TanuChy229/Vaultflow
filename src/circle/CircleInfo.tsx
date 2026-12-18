@@ -11,7 +11,7 @@ import { getKit } from './kit'
 
 function Card({ id, title, icon, children }: { id: string; title: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} className="rounded-[28px] p-5" style={glass.card} aria-labelledby={`${id}-title`}>
+    <section id={id} className="scroll-mt-4 rounded-[28px] p-5" style={glass.card} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className="display mb-3 flex items-center gap-2 text-base font-bold">
         <span style={{ color: 'var(--accent-hover)' }}>{icon}</span> {title}
       </h2>

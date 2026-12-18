@@ -5,7 +5,7 @@ import { FooterBanner } from '@/components/FooterBanner'
 import { MorphoDiscovery } from '@/components/MorphoDiscovery'
 import { NetworkNotice } from '@/components/NetworkNotice'
 import { RecentActivity } from '@/components/RecentActivity'
-import { EcosystemOverview } from '@/circle/EcosystemOverview'
+import { CircleShortcuts } from '@/components/CircleShortcuts'
 import { morphoSupported, useMorphoChoice, useMorphoPosition, useMorphoVaults } from '@/morpho/hooks'
 import type { PageProps } from './types'
 
@@ -38,7 +38,7 @@ export function OverviewPage({ network, data, walletHistory, vaultHistory, conne
         <ActionBar onOpen={openSheet} locks={locks} connected={walletConnected} />
       </section>
 
-      <EcosystemOverview network={network} onOpen={navigate} compact />
+      <CircleShortcuts onGo={navigate} />
 
       <div className="grid gap-3 lg:grid-cols-2">
         <AnalyticsCard wallet={walletHistory} vault={vaultHistory} connected={connected} compact />

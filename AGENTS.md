@@ -103,6 +103,7 @@ bun run contracts:test   # forge tests
 - ConnectKit and Sonner follow the theme through ThemedProviders.
 
 ## Circle ecosystem upgrade
+- Overview shows one compact Circle shortcut row (src/components/CircleShortcuts.tsx); no Circle cards on the dashboard.
 - Navigation: 8 sections (src/components/navItems.ts); BottomNav (mobile, More menu) and SideNav (lg+). Pages live in src/pages.
 - src/circle/: kit.ts (App Kit singleton, chain registry, wallet adapter helpers), CctpTransfer.tsx (CCTP V2 bridge), UnifiedBalance.tsx (Gateway), WalletsPanel.tsx + server/index.ts (Circle developer-controlled wallets; server holds credentials), CircleInfo.tsx (contracts, paymaster, CPN, console), EcosystemOverview.tsx.
 - Treasury total = wallet USDC + VaultFlow vault + selected Morpho position. Gateway balance is shown separately.

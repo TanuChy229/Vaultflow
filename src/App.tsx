@@ -28,7 +28,9 @@ function readPrefill() {
 function Dashboard() {
   const { network } = useVaultNetwork()
   const [prefill] = useState(readPrefill)
-  const [view, setView] = useState<View>('overview')
+  const [nav, setNav] = useState<{ view: View; target?: string }>({ view: 'overview' })
+  const view = nav.view
+  const go = (next: View, target?: string) => setNav({ view: next, target })
   const [sheet, setSheet] = useState<Tab | null>(() => (prefill.to ? 'send' : null))
   const data = useVaultData(network)
   const walletHistory = useWalletHistory(network)
@@ -40,17 +42,17 @@ function Dashboard() {
   const locks = actionLocks(network, data, guard.isConnected)
   const openSheet: Tab | null = (sheet === 'deposit' && locks.deposit) || (sheet === 'withdraw' && locks.withdraw) ? null : sheet
 
-  const page: PageProps = { network, data, walletHistory, vaultHistory, connected, walletConnected: guard.isConnected, locks, prefill, navigate: setView, openSheet: setSheet }
+  const page: PageProps = { network, data, walletHistory, vaultHistory, connected, walletConnected: guard.isConnected, locks, prefill, navigate: go, target: nav.target, openSheet: setSheet }
 
   return (
     <div className="relative min-h-dvh overflow-x-hidden" style={{ background: 'var(--bg-gradient)' }}>
-      <SideNav value={view} onChange={setView} />
+      <SideNav value={view} onChange={(v) => go(v)} />
 
       <div className="relative z-10 mx-auto max-w-md px-4 pb-44 pt-5 lg:max-w-4xl lg:pb-16 lg:pl-64 lg:pr-6">
         <Header />
 
         <AnimatePresence mode="wait">
-          <motion.main key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} className="space-y-3">
+          <motion.main key={`${view}:${nav.target ?? ''}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} className="space-y-3">
             {view !== 'overview' && (
               <h1 className="display px-1 text-2xl font-bold text-[color:var(--ink)]">{VIEW_TITLES[view]}</h1>
             )}
@@ -77,7 +79,7 @@ function Dashboard() {
         {openSheet === 'withdraw' && <VaultPanel mode="withdraw" network={network} data={data} />}
       </ActionSheet>
 
-      <BottomNav value={view} onChange={setView} />
+      <BottomNav value={view} onChange={(v) => go(v)} />
     </div>
   )
 }

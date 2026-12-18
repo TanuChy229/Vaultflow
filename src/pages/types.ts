@@ -16,6 +16,9 @@ export interface PageProps {
   walletConnected: boolean
   locks: Locks
   prefill: { to: string; amount: string }
-  navigate: (view: View) => void
+  /** Open a section, optionally jumping to one part of it (for example crosschain + gateway). */
+  navigate: (view: View, target?: string) => void
+  /** The part of the current section a shortcut asked for. */
+  target?: string
   openSheet: (tab: Tab) => void
 }

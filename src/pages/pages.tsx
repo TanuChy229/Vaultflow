@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ActivityList } from '@/components/ActivityList'
 import { AnalyticsCard } from '@/components/AnalyticsCard'
 import { ContractCard } from '@/components/ContractCard'
@@ -13,7 +13,7 @@ import { VaultPanel } from '@/components/VaultPanel'
 import { glass } from '@/components/ui'
 import { CctpTransfer } from '@/circle/CctpTransfer'
 import { ConsoleResources, ContractsInfo, CpnCard, PaymasterCard } from '@/circle/CircleInfo'
-import { EcosystemOverview } from '@/circle/EcosystemOverview'
+import { CircleShortcuts } from '@/components/CircleShortcuts'
 import { UnifiedBalance } from '@/circle/UnifiedBalance'
 import { WalletsPanel } from '@/circle/WalletsPanel'
 import type { PageProps } from './types'
@@ -69,8 +69,8 @@ export function VaultPage({ network, data }: PageProps) {
 }
 
 /** Circle CCTP V2 transfers and the Gateway unified balance. */
-export function CrossChainPage({ network, data }: PageProps) {
-  const [tab, setTab] = useState<'cctp' | 'gateway'>('cctp')
+export function CrossChainPage({ network, data, target }: PageProps) {
+  const [tab, setTab] = useState<'cctp' | 'gateway'>(target === 'gateway' ? 'gateway' : 'cctp')
   return (
     <>
       <NetworkNotice network={network} data={data} />
@@ -92,11 +92,20 @@ export function CrossChainPage({ network, data }: PageProps) {
 }
 
 /** Everything Circle: product status, wallets, contracts, paymaster, payments network and developer resources. */
-export function CirclePage({ network, navigate }: PageProps) {
+export function CirclePage({ network, navigate, target }: PageProps) {
+  // A shortcut can ask for one panel; scroll to it once the page has mounted.
+  useEffect(() => {
+    if (!target) return
+    const timer = window.setTimeout(() => document.getElementById(`circle-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 260)
+    return () => window.clearTimeout(timer)
+  }, [target])
+
   return (
     <>
-      <EcosystemOverview network={network} onOpen={navigate} />
-      <WalletsPanel network={network} />
+      <CircleShortcuts onGo={navigate} />
+      <div id="circle-wallets" className="scroll-mt-4">
+        <WalletsPanel network={network} />
+      </div>
       <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
         <PaymasterCard network={network} />
         <CpnCard />
